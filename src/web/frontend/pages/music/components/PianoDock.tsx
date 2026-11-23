@@ -116,7 +116,7 @@ export default function PianoDock({
       const key = keyOfEvent(e);
       let midi = keyMap.get(key);
       if (midi === undefined) return;
-      if (keyboard.shiftUp && e.shiftKey) midi = midi + 1;
+      if (keyboard.shiftUp && e.shiftKey) midi = Math.min(108, midi + 1);
       e.preventDefault();
       if (active.current.has(key)) return;
       active.current.set(key, midi);
