@@ -16,7 +16,7 @@ export const STORE_PATH = join(APP_DIR, 'store.json');
 // ---- 端口 ----
 // serve 的 HTTP 端口（生成时写入探测到的空闲端口）。
 // vite dev server 的端口在 vite.config.ts 里单独配。
-export const DEFAULT_PORT = 7920;
+export const DEFAULT_PORT = 7654;
 
 // 测试必须能指向临时目录，否则会写脏用户的真实数据。
 export const STORE_ENV = 'MS_PO_STORE';

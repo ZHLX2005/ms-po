@@ -15,7 +15,7 @@ npm run build
 npm run serve           # 等价 node bin/po.mjs serve
 ```
 
-打开 http://127.0.0.1:7920/#/music 。端口被占会自动顺延；`--no-open` 可不开浏览器。
+打开 http://127.0.0.1:7654/#/music 。端口被占会自动顺延；`--no-open` 可不开浏览器。
 每个模块都可以深链：`#/music?m=chords`（scales / chords / intervals / rhythm / keys / timbre / quiz），
 切换模块也会写回 URL，方便收藏和对比。
 

@@ -24,8 +24,8 @@ import { APP_NAME } from '../src/core/paths.ts';
 const ROOT = dirname(fileURLToPath(import.meta.url)).replace(/[\\/]scripts$/, '');
 const NODE = process.execPath;
 
-const DESIRED_BACKEND_PORT = Number(process.env.MS_PO_PORT) || 7920;
-const VITE_PORT = Number(process.env.MS_PO_VITE_PORT) || 7921;
+const DESIRED_BACKEND_PORT = Number(process.env.MS_PO_PORT) || 7654;
+const VITE_PORT = Number(process.env.MS_PO_VITE_PORT) || 7655;
 
 const VITE_BIN = join(ROOT, 'node_modules', 'vite', 'bin', 'vite.js');
 if (!existsSync(VITE_BIN)) {

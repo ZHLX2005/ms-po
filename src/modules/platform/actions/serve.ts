@@ -22,7 +22,7 @@ export class ServeAction extends ActionBase {
   @action({
     id: 'serve',
     cli: ['serve'],
-    summary: '启动 Web 面板（默认 :7920；--port N 改端口；--no-open 不开浏览器；端口上已是本面板则直接打开它；NX_SERVE_NO_OPEN=1 全局不开浏览器）',
+    summary: '启动 Web 面板（默认 :7654；--port N 改端口；--no-open 不开浏览器；端口上已是本面板则直接打开它；NX_SERVE_NO_OPEN=1 全局不开浏览器）',
     input: serveInput,
   })
   async serve(ctx: z.output<typeof serveInput>): Promise<never> {

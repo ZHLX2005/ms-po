@@ -18,10 +18,10 @@ export function shouldServeLocally(url: string | undefined): string | undefined 
   return FRONTEND_ASSET.test(path) ? path : undefined;
 }
 
-// 后端端口：默认 7920，但 dev 脚本会在端口被占时改用别的端口——
+// 后端端口：默认 7654，但 dev 脚本会在端口被占时改用别的端口——
 // 代理目标必须跟着后端**实际监听**的端口走。
-// 写死 7920 的话，dev 前端会去连占用那个端口的别的服务：页面能开、数据全错。
-const BACKEND_PORT = Number(process.env.MS_PO_PORT) || 7920;
+// 写死 7654 的话，dev 前端会去连占用那个端口的别的服务：页面能开、数据全错。
+const BACKEND_PORT = Number(process.env.MS_PO_PORT) || 7654;
 
 export default defineConfig({
   root: 'src/web/frontend',
@@ -32,7 +32,7 @@ export default defineConfig({
     emptyOutDir: true,
   },
   server: {
-    port: 7921,
+    port: 7655,
     proxy: {
       '/api': {
         target: `http://127.0.0.1:${BACKEND_PORT}`,

@@ -14,7 +14,7 @@ CLI 命令与 HTTP 路由，Web 上能做的，CLI 都能做。
 在项目根目录执行：
 
 ```bash
-# 启动 Web 面板（默认端口 7920）
+# 启动 Web 面板（默认端口 7654）
 node bin/po.mjs serve            # 开发期：npm run dev
 
 # 查看全部命令与 HTTP 路由对照
