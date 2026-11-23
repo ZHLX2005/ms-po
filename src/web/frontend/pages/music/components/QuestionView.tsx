@@ -35,6 +35,15 @@ function overviewMarks(q: QuestionSpec): PianoMarks {
   return marks;
 }
 
+function mergedMarks(q: QuestionSpec, step: DemoStep): PianoMarks {
+  const marks = overviewMarks(q);
+  for (const midi of Object.keys(marks)) {
+    const key = Number(midi);
+    marks[key] = { ...marks[key], tone: 'dim' };
+  }
+  return { ...marks, ...marksOfStep(step) };
+}
+
 function stepTimbre(step: DemoStep | undefined) {
   if (!step?.timbreId) return undefined;
   return TIMBRES.find((t) => t.id === step.timbreId);
@@ -76,7 +85,7 @@ export default function QuestionView({ question, api }: { question: QuestionSpec
       return;
     }
     const apiNow = apiRef.current;
-    apiNow.setMarks(marksOfStep(step));
+    apiNow.setMarks(mergedMarks(q, step));
     const timbre = stepTimbre(step);
     step.notes.forEach((n) => apiNow.playNote(n.midi, { ms: step.duration ?? 650, timbre }));
     const timer = window.setTimeout(() => {
