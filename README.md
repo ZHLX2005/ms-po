@@ -1,5 +1,9 @@
 # ms-po · 乐理学习工作台
 
+[![npm](https://img.shields.io/npm/v/ms-po.svg)](https://www.npmjs.com/package/ms-po)
+[![CI](https://github.com/ZHLX2005/ms-po/actions/workflows/ci.yml/badge.svg)](https://github.com/ZHLX2005/ms-po/actions/workflows/ci.yml)
+[![license](https://img.shields.io/npm/l/ms-po.svg)](LICENSE)
+
 一台 88 键钢琴是唯一的「舞台」。页面没有全局标题栏，也没有并列的功能模块：
 **一道问题 = 一个页面 = 一段可自动播放的谱子**，谱子触发后直接投影到底部钢琴上，
 配合键面标记、步进说明和辅助图解，把「听到的」与「看到的」绑在同一个 C4 上。

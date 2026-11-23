@@ -14,6 +14,9 @@ CLI 命令与 HTTP 路由。页面本身是问题驱动的工作台，不是并�
 在项目根目录执行：
 
 ```bash
+# 不安装直接启动（发布到 npm 后）
+npx ms-po serve
+
 # 启动 Web 面板（默认端口 7654）
 node bin/po.mjs serve            # 开发期：npm run dev（前端 7655 代理到 7654）
 
