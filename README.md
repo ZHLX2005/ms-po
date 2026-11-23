@@ -9,13 +9,22 @@
 
 ## 快速开始
 
+不克隆仓库，直接从 npm 启动：
+
+```bash
+npx ms-po serve
+```
+
+默认打开 http://127.0.0.1:7654/#/music；端口被占会自动顺延，`--no-open` 可不开浏览器，
+`--port 7660` 可换端口。
+
+本地开发：
+
 ```bash
 npm install
 npm run build
 npm run serve           # 等价 node bin/po.mjs serve，默认 7654
 ```
-
-打开 http://127.0.0.1:7654/#/music 。端口被占会自动顺延；`--no-open` 可不开浏览器。
 
 开发期（Vite 热更新 + 后端直跑源码，前端 7655 代理到 7654）：
 

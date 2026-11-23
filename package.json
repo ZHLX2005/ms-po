@@ -1,7 +1,7 @@
 {
   "name": "ms-po",
   "version": "0.1.0",
-  "description": "乐理学习工作台：一台钢琴驱动音阶/和弦/音程/节奏/调性/音色/验证",
+  "description": "一台 88 键钢琴承载全部乐理演示的本地学习工作台；npx ms-po serve 一条命令启动",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -19,6 +19,29 @@
     "bin",
     "assets"
   ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ZHLX2005/ms-po.git"
+  },
+  "homepage": "https://github.com/ZHLX2005/ms-po#readme",
+  "bugs": {
+    "url": "https://github.com/ZHLX2005/ms-po/issues"
+  },
+  "keywords": [
+    "music",
+    "music-theory",
+    "piano",
+    "web-audio",
+    "learning",
+    "乐理",
+    "钢琴"
+  ],
+  "author": "ZHLX2005",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "scripts": {
     "start": "npm run build && node bin/po.mjs serve",
     "serve": "node bin/po.mjs serve",
