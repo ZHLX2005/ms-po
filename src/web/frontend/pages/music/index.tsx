@@ -1,6 +1,7 @@
 // 乐理工作台：全屏页。上面是模块（视角），下面永远是一台 88 键钢琴。
 // 数据双源：讲解文案走 /api/music/content（CLI 可改），乐理定义走本地 theory.ts（确定、可测）。
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import Piano, { type MarkMap } from './components/Piano';
 import ScalesPanel from './panels/ScalesPanel';
 import ChordsPanel from './panels/ChordsPanel';
@@ -32,7 +33,9 @@ const MODULES: { id: ModuleId; n: string; name: string; en: string }[] = [
 ];
 
 export default function MusicPage() {
-  const [mod, setMod] = useState<ModuleId>('scales');
+  const [search, setSearch] = useSearchParams();
+  const raw = search.get('m') ?? 'scales';
+  const mod = (MODULES.some((m) => m.id === raw) ? raw : 'scales') as ModuleId;
   const [marks, setMarks] = useState<MarkMap>({});
   const [pressed, setPressed] = useState<Set<number>>(new Set());
   const [timbre, setTimbre] = useState<Timbre>(DEFAULT_TIMBRE);
@@ -116,7 +119,7 @@ export default function MusicPage() {
   const switchModule = (id: ModuleId) => {
     synth.stopAll();
     setPressed(new Set());
-    setMod(id);
+    setSearch({ m: id }, { replace: true });
   };
 
   useEffect(() => {

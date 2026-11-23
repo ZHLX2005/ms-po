@@ -47,6 +47,15 @@
 .mp-name { font-size: 13px; letter-spacing: 0.22em; font-weight: 700; }
 .mp-sub { font-size: 11.5px; color: var(--mp-dim); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40ch; }
 
+/* 覆盖骨架 header nav 的浅色分段控件：工作台的模块切换是深色独立胶囊 */
+.mp-head .mp-tabs {
+  background: transparent;
+  border-radius: 0;
+  padding: 0;
+  gap: 4px;
+  flex-wrap: nowrap;
+}
+
 .mp-tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
 .mp-tabs::-webkit-scrollbar { display: none; }
 .mp-tab {
