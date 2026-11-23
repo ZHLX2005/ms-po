@@ -12,17 +12,13 @@ export interface PianoProps {
   pressed: Set<number>;
   onDown: (midi: number) => void;
   onUp: (midi: number) => void;
-  /** 电脑键盘映射的基准八度（默认 3 → z 键 = C3） */
-  baseOctave: number;
   disabled?: boolean;
 }
-
-const LOW_ROW = ['z', 's', 'x', 'd', 'c', 'v', 'g', 'b', 'h', 'n', 'j', 'm'];
 
 const WHITE_LOW = 21;
 const WHITE_HIGH = 108;
 
-export default function Piano({ marks, pressed, onDown, onUp, baseOctave, disabled = false }: PianoProps) {
+export default function Piano({ marks, pressed, onDown, onUp, disabled = false }: PianoProps) {
   const downRef = useRef(false);
   const activeRef = useRef<Set<number>>(new Set());
 
@@ -76,32 +72,7 @@ export default function Piano({ marks, pressed, onDown, onUp, baseOctave, disabl
     };
   }, [liftAll]);
 
-  // 电脑键盘：12 个半音一行，baseOctave 起。输入框聚焦时不抢键。
-  useEffect(() => {
-    const isTyping = (t: EventTarget | null) => {
-      const el = t as HTMLElement | null;
-      return !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable);
-    };
-    const down = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target)) return;
-      const i = LOW_ROW.indexOf(e.key.toLowerCase());
-      if (i < 0) return;
-      e.preventDefault();
-      press((baseOctave + 1) * 12 + i);
-    };
-    const up = (e: KeyboardEvent) => {
-      const i = LOW_ROW.indexOf(e.key.toLowerCase());
-      if (i < 0) return;
-      lift((baseOctave + 1) * 12 + i);
-    };
-    window.addEventListener('keydown', down);
-    window.addEventListener('keyup', up);
-    return () => {
-      window.removeEventListener('keydown', down);
-      window.removeEventListener('keyup', up);
-    };
-  }, [baseOctave, press, lift]);
-
+  // 只负责鼠标 / 触摸；电脑键盘绑定在 PianoDock 里，按用户配置分发。
   const whitePct = 100 / whites.length;
   const blackPct = whitePct * 0.58;
 

@@ -1,25 +1,23 @@
 # ms-po · 乐理学习工作台
 
-一台 88 键钢琴是唯一的「舞台」：音阶、和弦、音程、节奏、调性、音色、验证七个模块，
-都只是往同一台琴上投射不同的标记、手势与声音。点琴键发声，模块把结果画在键上；
-换模块不换舞台，所以「听到的音」和「看到的键」永远是同一个东西。
+一台 88 键钢琴是唯一的「舞台」。页面没有全局标题栏，也没有并列的功能模块：
+**一道问题 = 一个页面 = 一段可自动播放的谱子**，谱子触发后直接投影到底部钢琴上，
+配合键面标记、步进说明和辅助图解，把「听到的」与「看到的」绑在同一个 C4 上。
 
-技术栈是 nx-nx 的 `server-cli-web` 骨架：React 19 + TypeScript + Vite，
-后端 action 同时派生 CLI 与 HTTP，agent 可以用命令行改面板里的讲解文案。
+技术栈沿用 nx-nx 的 `server-cli-web` 骨架：React 19 + TypeScript + Vite；
+后端 action 仍同时派生 CLI 与 HTTP，方便 agent 启动、检查与批量写入。
 
 ## 快速开始
 
 ```bash
 npm install
 npm run build
-npm run serve           # 等价 node bin/po.mjs serve
+npm run serve           # 等价 node bin/po.mjs serve，默认 7654
 ```
 
 打开 http://127.0.0.1:7654/#/music 。端口被占会自动顺延；`--no-open` 可不开浏览器。
-每个模块都可以深链：`#/music?m=chords`（scales / chords / intervals / rhythm / keys / timbre / quiz），
-切换模块也会写回 URL，方便收藏和对比。
 
-开发期（vite 热更新 + 后端直跑源码）：
+开发期（Vite 热更新 + 后端直跑源码，前端 7655 代理到 7654）：
 
 ```bash
 npm run dev
@@ -31,70 +29,120 @@ npm run dev
 npm test                # lint + typecheck + build + smoke + unit
 ```
 
-## 七个模块
+## 一题一页
 
-| 模块 | 在钢琴上做什么 |
+- `#/music`：进入第一题。
+- `#/music/<slug>`：直接打开某个概念，可收藏、可分享、可后退。
+- `#/music/settings`：键盘绑定与钢琴设置。
+
+左侧问题库支持关键词搜索与标签 filter（音阶 / 和弦 / 音程 / 节奏 / 调性 / 音色 /
+对比 / 基础 / 验证）。每道题的数据只描述「步骤 + 标记 + 文案」，页面共用同一套播放引擎：
+自动逐步 `setMarks` + `playNote`，可暂停、重播、跳步；验证题把钢琴点击接管为作答。
+新增一个问题只需要在 `questions/<子目录>.ts` 写一份 `QuestionSpec` 并在
+`registry.ts` 登记，路由与 filter 会自动带上它，不需要新页面文件。
+
+当前 25 题分布：
+
+| 子目录 | 概念 |
 | --- | --- |
-| 音阶 | 点亮主音与全音阶，标级数；上行/下行自动演示，给出全音/半音公式 |
-| 和弦 | 点亮根音+结构音，可转位；12 种和弦、7 组进行、级数试听 |
-| 音程 | 自由点两键测距离（度数/半音/频率比）；听辨训练四选一 |
-| 节奏 | 下半段白键变 16 格节奏板，踩键录音，节拍器循环回放，拍号切换 |
-| 调性 | 五度圈选调，琴上同时点亮音阶与主和弦，列调号、关系小调、各级和弦 |
-| 音色 | 1–8 号谐波振幅滑杆，实时波形+频谱；同一音高不同谐波配方 |
-| 验证 | 音名/级数/音程/和弦四种题型轮换，点琴键作答，连击与正确率存 localStorage |
+| `scales.ts` | C 大调、大小调对比、多利亚调式 |
+| `chords.ts` | 大三和弦结构、转位、ii–V–I、大小三和弦对比 |
+| `intervals.ts` | 纯五 vs 纯八、13 音程全览、A4 频率、泛音列 |
+| `rhythm.ts` | 切分、3/4 拍 |
+| `keys.ts` | G 大调调号、关系小调、五度圈、中央 C 与谱号 |
+| `timbre.ts` | 同音高不同音色、波形配方、ADSR 包络 |
+| `compare.ts` | 三和弦 vs maj7、大三 vs sus4 |
+| `quiz.ts` | 找 C4 / F♯4 / 第 3 级，点琴作答 |
 
-所有声音由 `pages/music/audio/synth.ts` 用零依赖 Web Audio 合成：谐波加法 + ADSR，
-不下载任何音频采样。
+## 六种舞台渲染
 
-## 用 CLI 改面板文案
+问题数据里的 `visual` 决定钢琴上方显示哪种图解，钢琴本身不变：
 
-15 条讲解文案存在 store 的 `musicContent` 覆盖层，默认值在
-`src/modules/music/content-defaults.ts`。Web 上能做的，CLI 都能做：
+- `roll`：自动钢琴卷帘，每个音的起止、音高、当前步与游标都在一条时间线上。
+- `compare`：A/B 双卡，当前正在播放的一侧高亮，适合大小调、纯五/纯八这类对照。
+- `grid`：节奏网格，步进落点与当前格高亮，配节拍器「哒」。
+- `explain`：谐波频谱条 + 频率数字，讲音色/泛音。
+- `wave`：由 `TIMBRES` 的谐波配方实时算出**波形曲线**，并画 ADSR **包络曲线**。
+- `staff`：高音/低音谱号对照，展示同一个 C4 的两种记谱位置。
+
+声音全部由 `pages/music/audio/synth.ts` 用零依赖 Web Audio 合成：谐波加法 + ADSR，
+不下载任何音频采样。音色切换、音量、`tick` 都由底部钢琴坞统一管理。
+
+## 可拖拽的钢琴
+
+底部 `PianoDock` 是一条 16px 的拖拽线 + 工具条 + 88 键钢琴：
+
+- 往上拖变高、往下拖变矮，范围 190px–56vh，高度写入 `localStorage`（`ms-po.pianoHeight.v1`）。
+- 工具条显示当前基音、主行键位、上下邻键、Shift 提示、音量与音色。
+- 鼠标/触摸按琴键与拖动滑奏都可用；物理键盘由 `PianoDock` 分发，输入框聚焦时不抢键。
+
+## 键盘绑定（设置页）
+
+`#/music/settings` 可改：
+
+- 基音 `C3 / C4 / C5`；默认 C4。
+- 主行 12 个半音（默认 `z s x d c v g b h n j m`），点击输入框后按任意可绑键即可改。
+- C4 的上下邻键：默认下方 `B3 → ,`、上方 `C♯4 → .`，两个独立入口。
+- `Shift + 任意映射键 = 上方紧邻键`：从白键出发优先落在它上面的黑键，没有黑键则落到上面的白键；
+  从黑键出发落到它上面的白键。物理键位用 `event.code` 归一化，Shift 改变字符时仍能命中。
+- 修改立即生效并持久化；设置页底部有恢复默认。
+
+## 用 CLI 检查与自动化
 
 ```bash
-node bin/po.mjs content get
+node bin/po.mjs serve --no-open
+node bin/po.mjs routes
+node bin/po.mjs health
 node bin/po.mjs content get --json
-node bin/po.mjs content set --key scales.intro --text "先选主音，再听亮度。"
 ```
 
-键名白名单：`site.subtitle`、`scales.intro`、`scales.tip`、`chords.intro`、
-`chords.progression`、`intervals.intro`、`intervals.training`、`rhythm.intro`、
-`rhythm.tip`、`keys.intro`、`keys.circle`、`timbre.intro`、`timbre.theory`、
-`quiz.intro`、`footer.hint`。写入后刷新页面即生效，无需重启。
-
-HTTP 等价接口：`GET /api/music/content`、`POST /api/music/content`（body `{key,text}`）。
+`music.content.get/set` 这组 action 仍保留（15 条旧文案键，HTTP 等价
+`GET/POST /api/music/content`），用于兼容既有脚本与 smoke 对账；当前问题页的讲解文案
+以 `questions/*.ts` 的 `prompt / hint / intro / facts` 为准。
 
 ## 代码地图
 
 ```
-src/modules/music/          后端：文案读写 action（content.get / content.set）
-src/web/frontend/routes/music.ts       路由 /music + 导航「钢琴工作台」
+src/modules/music/                    后端：旧文案读写 action（content.get / content.set）
+src/web/frontend/routes/music.ts      路由 /music/:slug?（默认题 / 设置页共用）
 src/web/frontend/app/shells/full/     全屏壳（只留舞台，不要侧栏）
 src/web/frontend/pages/music/
-  index.tsx                 页面装配：钢琴 + 模块切换 + 文案注入
-  theory.ts                 乐理纯函数：音阶/和弦/音程/调性/节奏型
-  ui.tsx                    面板原语：Stage/Side/Stat/Chip/Note/Field
-  audio/synth.ts            Web Audio 合成引擎（7 种音色 + analyser + tick）
-  components/Piano.tsx      88 键键盘（21–108），键上标记/按压/手势
-  panels/*Panel.tsx         七个模块，各自只负责「往琴上投射什么」
+  index.tsx                           页面装配：问题库 + 问题页/设置页 + PianoDock
+  types.ts                            StageApi / QuestionSpec / DemoStep / KeyboardConfig
+  theory.ts                           乐理纯函数：音阶/和弦/音程/调性/频率
+  audio/synth.ts                      Web Audio 合成引擎（7 种音色 + analyser + tick）
+  questions/
+    helpers.ts                        谱子构建器：scaleSteps / chordSteps / sideFrom...
+    registry.ts                       问题注册表 + filter 标签
+    scales.ts chords.ts intervals.ts rhythm.ts keys.ts timbre.ts compare.ts quiz.ts
+  components/
+    QuestionList.tsx                  搜索 + 标签 filter + 设置入口
+    QuestionView.tsx                  统一播放引擎：步骤/暂停/重播/跳步/验证
+    PianoDock.tsx                     可拖拽高度 + 工具条 + 物理键盘分发
+    Piano.tsx                         88 键键盘（21–108），键面标记与手势
+    stage/                            ScoreRoll / CompareStage / RhythmStage /
+                                      TimbreBars / WaveStage / StaffStage
+  settings/
+    keyboard.ts                       键位 ↔ MIDI 映射与持久化
+    KeyboardSettings.tsx              设置页
 ```
 
 ## 参考仓库（music 组）
 
 实现时对照过 nx-kv `music` 组里的参考仓库，主要取用方式：
 
-- **AgentDAW**：DAW 的「轨道/时间线」思路反着用——这里只保留一条时间线（节拍器），
-  模块是投影层，不是并列轨道。
-- **Tone.js / VexFlow / OpenSheetMusicDisplay**：合成与乐谱渲染的边界；本工作台刻意
-  不引入五线谱，先把「琴键上的空间关系」学清楚。
-- **Strudel**：模式（pattern）即代码；节奏面板的 16 格网格与循环回放借鉴其 cycle 概念。
+- **AgentDAW**：DAW 的「轨道/时间线」思路反着用——这里只保留一条时间线，问题步骤是投影，
+  不做并列模块。
+- **Tone.js / VexFlow / OpenSheetMusicDisplay**：合成与乐谱渲染的边界；本工作台用 Web Audio
+  合成器 + 自绘卷帘/谱表，先讲「琴键上的空间关系」，不引入完整五线谱引擎。
+- **Strudel**：pattern 即代码；节奏题用固定格数与循环落点表达 cycle。
 - **piano-chords**：和弦结构、转位、级数的数据组织方式。
-- **librosa / pyroomacoustics / SuperCollider / Dexed / wavesurfer.js**：频谱、谐波、
-  声学与波形交互的概念参考（本实现用 Web Audio 的 AnalyserNode 做实时频谱）。
+- **librosa / pyroomacoustics / SuperCollider / Dexed / wavesurfer.js**：频谱、谐波、声学与
+  波形交互的概念参考；波形/包络曲线由 `partials + ADSR` 直接计算。
 
 ## 设计约束
 
-- 钢琴永远是页面的底，模块不抢舞台；任何模块都必须能「在琴上看见答案」。
-- 新增模块 = 在 `panels/` 加一个组件 + 在 `index.tsx` 的 `PANELS` 注册 + `MarkMap` 投影，
-  不新增页面、不改路由。
-- 面板不自己发声，统一走 `PanelApi.playNote / tick`，保证音色、音量、录音行为一致。
+- 钢琴永远是页面的底；任何问题都必须能「在琴上看见答案」，辅助图解只做补充。
+- 问题不自己碰 DOM 或音频，统一通过 `StageApi.setMarks / playNote / setKeyHandler`。
+- 新增概念 = 一份 `QuestionSpec` + 注册表登记；新增「渲染方式」才需要加 `stage/` 组件。
+- 页面没有品牌栏与大标题；第一行就是问题本身。

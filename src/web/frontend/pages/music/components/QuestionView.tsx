@@ -1,0 +1,184 @@
+// 问题页编排：题目 → 自动演示/手动播放 → 钢琴批注 → 谱面/对比/节奏网格。
+// 所有问题共用这一套引擎；题目只提供步骤数据和视觉类型。
+import { useEffect, useRef, useState } from 'react';
+import { noteName, pcOf } from '../theory';
+import { TIMBRES } from '../audio/synth';
+import type { StageApi, DemoStep, QuestionSpec } from '../types';
+import type { MarkMap as PianoMarks } from './Piano';
+import ScoreRoll from './stage/ScoreRoll';
+import CompareStage from './stage/CompareStage';
+import RhythmStage from './stage/RhythmStage';
+import TimbreBars from './stage/TimbreBars';
+import WaveStage from './stage/WaveStage';
+import StaffStage from './stage/StaffStage';
+
+function marksOfStep(step: DemoStep): PianoMarks {
+  const marks: PianoMarks = {};
+  step.notes.forEach((n, i) => {
+    const tone = n.tone ?? (n.role === 'R' ? 'root' : i === 0 ? 'root' : 'tone');
+    marks[n.midi] = {
+      tone,
+      dot: true,
+      label: n.label ?? n.role,
+      sub: noteName(n.midi),
+    };
+  });
+  return marks;
+}
+
+function overviewMarks(q: QuestionSpec): PianoMarks {
+  const marks: PianoMarks = {};
+  q.steps.forEach((step) => step.notes.forEach((n) => {
+    if (marks[n.midi]) return;
+    marks[n.midi] = { tone: n.tone ?? (n.role === 'R' ? 'root' : 'tone'), dot: true, label: n.role, sub: noteName(n.midi) };
+  }));
+  return marks;
+}
+
+function stepTimbre(step: DemoStep | undefined) {
+  if (!step?.timbreId) return undefined;
+  return TIMBRES.find((t) => t.id === step.timbreId);
+}
+
+export default function QuestionView({ question, api }: { question: QuestionSpec; api: StageApi }) {
+  const [current, setCurrent] = useState(-1);
+  const [playing, setPlaying] = useState(false);
+  const [auto, setAuto] = useState(!question.quiz);
+  const [feedback, setFeedback] = useState<'ok' | 'no' | null>(null);
+  const apiRef = useRef(api);
+  apiRef.current = api;
+
+  const q = question;
+  const hasSteps = q.steps.length > 0;
+  const currentStep = q.steps[current];
+
+  useEffect(() => {
+    setPlaying(false);
+    setCurrent(-1);
+    setFeedback(null);
+    apiRef.current.setKeyHandler(null);
+    apiRef.current.setMarks(overviewMarks(q));
+    if (!q.quiz && auto && q.steps.length) {
+      const timer = window.setTimeout(() => {
+        setCurrent(0);
+        setPlaying(true);
+      }, 320);
+      return () => window.clearTimeout(timer);
+    }
+    return undefined;
+  }, [q, auto]);
+
+  useEffect(() => {
+    if (!playing) return;
+    const step = q.steps[current];
+    if (!step) {
+      setPlaying(false);
+      return;
+    }
+    const apiNow = apiRef.current;
+    apiNow.setMarks(marksOfStep(step));
+    const timbre = stepTimbre(step);
+    step.notes.forEach((n) => apiNow.playNote(n.midi, { ms: step.duration ?? 650, timbre }));
+    const timer = window.setTimeout(() => {
+      if (current + 1 < q.steps.length) setCurrent(current + 1);
+      else setPlaying(false);
+    }, (step.duration ?? 650) + 90);
+    return () => window.clearTimeout(timer);
+  }, [playing, current, q]);
+
+  useEffect(() => {
+    if (!q.quiz) return undefined;
+    apiRef.current.setKeyHandler((midi) => {
+      const ok = pcOf(midi) === q.quiz!.expectedPc;
+      setFeedback(ok ? 'ok' : 'no');
+      apiRef.current.setMarks({
+        [midi]: { tone: ok ? 'root' : 'accent', dot: true, label: noteName(midi), sub: ok ? '对' : '再试' },
+      });
+    });
+    return () => apiRef.current.setKeyHandler(null);
+  }, [q]);
+
+  const jump = (index: number) => {
+    setPlaying(false);
+    setCurrent(index);
+    setPlaying(true);
+  };
+
+  const replay = () => {
+    if (!hasSteps) return;
+    setCurrent(-1);
+    setPlaying(false);
+    window.setTimeout(() => {
+      setCurrent(0);
+      setPlaying(true);
+    }, 0);
+  };
+
+  return (
+    <div className="q-view">
+      <div className="q-head">
+        <h1 className="q-prompt">{q.prompt}</h1>
+        {q.hint && <p className="q-hint">{q.hint}</p>}
+        <div className="q-meta">
+          <span className="q-meta-tags">{q.tags.map((t) => <b key={t}>{t}</b>)}</span>
+          {!q.quiz && hasSteps && (
+            <span className="q-controls">
+              <button type="button" className="q-btn primary" onClick={() => (playing ? setPlaying(false) : replay())}>
+                {playing ? '暂停' : '播放'}
+              </button>
+              <button type="button" className="q-btn" onClick={replay}>重播</button>
+              <label className="q-auto">
+                <input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} />
+                自动演示
+              </label>
+            </span>
+          )}
+          {q.quiz && <span className="q-quiz-note">点钢琴作答 · 任意八度都算</span>}
+        </div>
+      </div>
+
+      <div className="q-intro">{q.intro}</div>
+
+      {q.compare && <CompareStage question={q} current={current} />}
+      {q.grid && <RhythmStage question={q} current={current} />}
+      {q.visual === 'roll' && hasSteps && <ScoreRoll question={q} current={current} />}
+      {q.visual === 'explain' && hasSteps && <TimbreBars timbreId={currentStep?.timbreId} midi={currentStep?.notes[0]?.midi ?? 60} />}
+      {q.visual === 'wave' && hasSteps && <WaveStage timbreId={currentStep?.timbreId} midi={currentStep?.notes[0]?.midi ?? 60} />}
+      {q.visual === 'staff' && <StaffStage activeSide={currentStep?.side} />}
+
+      {q.quiz && (
+        <div className={`quiz-box ${feedback ?? ''}`}>
+          <span className="quiz-kicker">在钢琴上点出答案</span>
+          <b>{feedback === 'ok' ? q.quiz.success : feedback === 'no' ? q.quiz.fail : '先听提示，再点键；点错可以继续试。'}</b>
+        </div>
+      )}
+
+      {!q.quiz && hasSteps && (
+        <div className="q-live">
+          <div className="q-live-top">
+            <span className="q-live-label">{currentStep?.label ?? '准备演示'}</span>
+            <span className="q-live-count">{current >= 0 ? `${current + 1} / ${q.steps.length}` : `${q.steps.length} 步`}</span>
+          </div>
+          <p>{currentStep?.detail ?? '点播放开始；也可以在钢琴上自由试听。'}</p>
+          <div className="q-steps">
+            {q.steps.map((step, i) => (
+              <button
+                type="button"
+                key={`${step.label}-${i}`}
+                className={`q-step-dot${i === current ? ' on' : ''}`}
+                onClick={() => jump(i)}
+                title={step.label}
+              >
+                {i + 1}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div className="q-facts">
+        {q.facts.map((f) => <p key={f}>{f}</p>)}
+      </div>
+    </div>
+  );
+}
