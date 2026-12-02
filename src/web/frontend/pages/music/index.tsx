@@ -5,10 +5,11 @@ import { useNavigate, useParams } from 'react-router-dom';
 import QuestionList from './components/QuestionList';
 import QuestionView from './components/QuestionView';
 import PianoDock from './components/PianoDock';
+import CookbookPage from './components/CookbookPage';
 import type { MarkMap } from './components/Piano';
 import KeyboardSettings from './settings/KeyboardSettings';
 import { DEFAULT_KEYBOARD, loadKeyboard, saveKeyboard } from './settings/keyboard';
-import { QUESTIONS, QUESTION_TAGS, SETTINGS_SLUG, defaultQuestion, findQuestion } from './questions/registry';
+import { COOKBOOK_SLUG, QUESTIONS, QUESTION_TAGS, SETTINGS_SLUG, defaultQuestion, findQuestion } from './questions/registry';
 import { DEFAULT_TIMBRE, synth, type Timbre } from './audio/synth';
 import type { KeyboardConfig, StageApi } from './types';
 import './style.css';
@@ -18,6 +19,7 @@ export default function MusicPage() {
   const navigate = useNavigate();
   const question = findQuestion(slug) ?? defaultQuestion();
   const settings = slug === SETTINGS_SLUG;
+  const cookbook = slug === COOKBOOK_SLUG;
   const [keyboard, setKeyboard] = useState<KeyboardConfig>(() => loadKeyboard());
   const [marks, setMarks] = useState<MarkMap>({});
   const [pressed, setPressed] = useState<Set<number>>(new Set());
@@ -31,7 +33,7 @@ export default function MusicPage() {
   }, [slug, navigate]);
 
   useEffect(() => {
-    if (slug && slug !== SETTINGS_SLUG && !findQuestion(slug)) {
+    if (slug && slug !== SETTINGS_SLUG && slug !== COOKBOOK_SLUG && !findQuestion(slug)) {
       navigate(`/music/${defaultQuestion().slug}`, { replace: true });
     }
   }, [slug, navigate]);
@@ -41,8 +43,10 @@ export default function MusicPage() {
     setPressed(new Set());
     setLastNote(null);
     setMarks({});
-    if (!settings) document.title = `${question.prompt} · ms-po`;
-  }, [question.slug, settings, question.prompt]);
+    if (settings) document.title = '键盘绑定 · ms-po';
+    else if (cookbook) document.title = 'Cookbook · ms-po';
+    else document.title = `${question.prompt} · ms-po`;
+  }, [question.slug, settings, cookbook, question.prompt]);
 
   const playNote = useCallback(
     (midi: number, opts?: { ms?: number; velocity?: number; timbre?: Timbre }) => {
@@ -101,11 +105,13 @@ export default function MusicPage() {
       <main className="lab-main">
         <QuestionList
           questions={QUESTIONS}
-          activeSlug={settings ? '' : question.slug}
+          activeSlug={settings || cookbook ? '' : question.slug}
           tags={QUESTION_TAGS}
           settingsActive={settings}
+          cookbookActive={cookbook}
           onSelect={(next) => navigate(`/music/${next}`)}
           onSettings={() => navigate(`/music/${SETTINGS_SLUG}`)}
+          onCookbook={() => navigate(`/music/${COOKBOOK_SLUG}`)}
         />
         <section className="lab-work">
           {settings ? (
@@ -114,6 +120,8 @@ export default function MusicPage() {
               onChange={updateKeyboard}
               onReset={() => updateKeyboard({ ...DEFAULT_KEYBOARD, keys: [...DEFAULT_KEYBOARD.keys] })}
             />
+          ) : cookbook ? (
+            <CookbookPage api={stageApi} />
           ) : (
             <QuestionView question={question} api={stageApi} />
           )}

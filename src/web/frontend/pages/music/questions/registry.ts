@@ -8,6 +8,7 @@ import { keyQuestions } from './keys';
 import { quizQuestions } from './quiz';
 import { rhythmQuestions } from './rhythm';
 import { scaleQuestions } from './scales';
+import { staffQuestions } from './staff';
 import { timbreQuestions } from './timbre';
 
 export const QUESTIONS: QuestionSpec[] = [
@@ -16,6 +17,7 @@ export const QUESTIONS: QuestionSpec[] = [
   ...intervalQuestions,
   ...rhythmQuestions,
   ...keyQuestions,
+  ...staffQuestions,
   ...timbreQuestions,
   ...compareQuestions,
   ...quizQuestions,
@@ -32,3 +34,4 @@ export function defaultQuestion(): QuestionSpec {
 }
 
 export const SETTINGS_SLUG = 'settings';
+export const COOKBOOK_SLUG = 'cookbook';

@@ -1,0 +1,248 @@
+// 五线谱专题：线间坐标、加线、大谱表、等音写法、时值，以及看谱找键的验证与随机听写。
+// 全部题目都遵守同一条：谱面只是坐标，答案永远落在底部那台钢琴上。
+import type { DemoNote, DemoStep, QuestionSpec } from '../types';
+import { noteName } from '../theory';
+import { C4, note } from './helpers';
+
+const sn = (midi: number, role: string, staffStep?: number, tone: DemoNote['tone'] = 'root'): DemoNote =>
+  staffStep === undefined ? note(midi, role, tone) : { ...note(midi, role, tone), staffStep };
+
+const walk = (items: { midi: number; label: string; detail: string }[]): DemoStep[] =>
+  items.map((it) => ({
+    label: it.label,
+    detail: it.detail,
+    notes: [sn(it.midi, noteName(it.midi))],
+    duration: 620,
+  }));
+
+export const staffQuestions: QuestionSpec[] = [
+  {
+    slug: 'staff-lines-and-spaces',
+    prompt: '高音谱表的五条线和四个间，分别对应钢琴上的哪些键？',
+    hint: '点谱面上的任意线或间，钢琴会立刻亮起；也可以点「播放」从下往上走一遍。',
+    tags: ['五线谱', '基础'],
+    visual: 'staffMap',
+    staff: { clef: 'treble' },
+    intro: '五线谱不是一张图，而是一张坐标纸：线、间、加线各自对应一个音级。高音谱表以 E4 为底线，往上数就是全部白键。',
+    steps: walk([
+      { midi: 64, label: '一线 · E4', detail: '高音谱表最下面那条线，固定是 E4。' },
+      { midi: 65, label: '一间 · F4', detail: '一线与二线之间，是 E 与 G 之间的 F。' },
+      { midi: 67, label: '二线 · G4', detail: '高音谱号（G clef）的圈心就绕在这条线上。' },
+      { midi: 69, label: '二间 · A4', detail: '二线与三线之间；A4 = 440Hz 的调音基准。' },
+      { midi: 71, label: '三线 · B4', detail: '五条线正中间的那条。' },
+      { midi: 72, label: '三间 · C5', detail: '三线与四线之间，比中央 C 高一个八度。' },
+      { midi: 74, label: '四线 · D5', detail: '四线；从这里开始进入高音区。' },
+      { midi: 76, label: '四间 · E5', detail: '四线与五线之间。' },
+      { midi: 77, label: '五线 · F5', detail: '高音谱表最上面那条线。' },
+    ]),
+    facts: [
+      '高音谱表五条线由低到高：E4 G4 B4 D5 F5（英文记法 Every Good Boy Does Fine）。',
+      '四个间由低到高：F4 A4 C5 E5，正好拼成 FACE。',
+      '相邻两条线相差三度，线到相邻的间只差二度；所以数和间要交替。',
+      '谱号一换，同一位置就换音名：低音谱表的一线是 G2，不是 E4。',
+    ],
+  },
+  {
+    slug: 'staff-ledger-lines',
+    prompt: '五线谱只有五条线，中央 C 和更高、更低的音怎么记？',
+    hint: '加线是「延伸出去的线」：一条加线跨两度，跨出去就用短横线补。',
+    tags: ['五线谱', '基础'],
+    visual: 'staff',
+    staff: { clef: 'treble' },
+    intro: '五条线不够用时，就在上下方加短横线。中央 C 正好卡在高音谱表的下方，所以它必须「下加一线」。',
+    steps: [
+      {
+        label: '中央 C · 下加一线',
+        detail: '高音谱表底线是 E4；往下跳过一个间（D4），第一条加线就是 C4 = MIDI 60。',
+        notes: [sn(60, 'C4')],
+        staffValue: 'whole',
+        duration: 950,
+      },
+      {
+        label: 'A3 · 下加二线',
+        detail: '再往下一条加线是 A3；每加一条线，音就再低三度。',
+        notes: [sn(57, 'A3')],
+        staffValue: 'half',
+        duration: 850,
+      },
+      {
+        label: 'C6 · 上加二线',
+        detail: '高音谱表顶线是 F5；往上两条加线，第二条就是 C6。',
+        notes: [sn(84, 'C6')],
+        staffValue: 'quarter',
+        duration: 850,
+      },
+    ],
+    facts: [
+      '加线不是装饰：每条加线和五线本身一样，代表一个确定音级。',
+      '下加一线 = C4（中央 C）；下加二线 = A3；上加一线 = A5；上加二线 = C6。',
+      '加线越多，说明音离五线越远，读谱时越要先确认谱号再数。',
+    ],
+  },
+  {
+    slug: 'staff-grand-staff',
+    prompt: '钢琴双手共用一张大谱表，中间那条「看不见的线」是谁？',
+    hint: '高音谱表往下加线、低音谱表往上加线，最后在中间碰头。',
+    tags: ['五线谱', '基础'],
+    visual: 'staff',
+    staff: { clef: 'grand' },
+    intro: '大谱表把高音谱表和低音谱表上下叠在一起：右手在上行，左手在下行，中间夹着的就是中央 C。',
+    steps: [
+      {
+        label: '中央 C · 两行谱的接缝',
+        detail: '高音谱表的下加一线、低音谱表的上加一线，指的是同一个键 C4。',
+        notes: [sn(C4, 'C4')],
+        staffValue: 'whole',
+        duration: 950,
+      },
+      {
+        label: 'G4 · 高音谱表二线',
+        detail: '右手常驻区域：G4 在高音谱表第二条线上。',
+        notes: [sn(67, 'G4')],
+        staffValue: 'half',
+        staffClef: 'treble',
+        duration: 800,
+      },
+      {
+        label: 'E3 · 低音谱表三间',
+        detail: '左手常驻区域：E3 在低音谱表第三间里。',
+        notes: [sn(52, 'E3')],
+        staffValue: 'half',
+        staffClef: 'bass',
+        duration: 800,
+      },
+    ],
+    facts: [
+      '大谱表 = 高音谱表 + 低音谱表，用大括号连起来；钢琴谱的默认布局。',
+      '中央 C 是两行谱的「接缝音」：在高音谱表下加一线，在低音谱表上加一线。',
+      '低音谱表一线是 G2、三间是 E3；不要拿高音谱表的音名去套低音谱表。',
+    ],
+  },
+  {
+    slug: 'staff-accidentals',
+    prompt: '同一个黑键，为什么有时写 F♯、有时写 G♭？',
+    hint: '升号贴在 F 的间上，降号贴在 G 的线上；琴键是同一个，写法不同。',
+    tags: ['五线谱', '基础', '对比'],
+    visual: 'staff',
+    staff: { clef: 'treble' },
+    intro: '黑键没有自己的「线间位置」，它只能借用相邻白键的位置再加一个临时记号。写 F♯ 还是 G♭，取决于调性里它要往哪边解决。',
+    steps: [
+      {
+        label: 'F4 · 一间，没有记号',
+        detail: '白键 F4 就在高音谱表第一间，什么都不用加。',
+        notes: [sn(65, 'F4', 1)],
+        staffValue: 'quarter',
+        duration: 800,
+      },
+      {
+        label: 'F♯4 · 一间 + 升号',
+        detail: '把 F 升高半音：音符还写在一间，前面加 ♯。琴键是 F 右上方的黑键。',
+        notes: [sn(66, 'F♯4', 1, 'accent')],
+        accidental: '♯',
+        staffValue: 'quarter',
+        duration: 900,
+      },
+      {
+        label: 'G♭4 · 二线 + 降号',
+        detail: '同一个黑键，也可以写成「G 降低半音」：音符画在二线，前面加 ♭。',
+        notes: [sn(66, 'G♭4', 2, 'accent')],
+        accidental: '♭',
+        staffValue: 'quarter',
+        duration: 900,
+      },
+    ],
+    facts: [
+      'F♯ 与 G♭ 是等音：音高相同（MIDI 66），写法与音乐含义不同。',
+      '升号让音向上解决、降号让音向下解决；调性决定你该用哪一种写法。',
+      '临时记号默认只在一小节内有效；跨小节要重新写。',
+      '谱面上的位置由「字母」决定，升降号只改半音，不改线间位置。',
+    ],
+  },
+  {
+    slug: 'staff-note-values',
+    prompt: '同样一个 C5，为什么有的音符有符干、有的还有符尾？',
+    hint: '时值管长短，不管音高；每一步听到的都是同一个键。',
+    tags: ['五线谱', '节奏', '基础'],
+    visual: 'staff',
+    staff: { clef: 'treble' },
+    intro: '音符由「符头 + 符干 + 符尾」组成：符头位置决定音高，符干和符尾只决定它有多长。',
+    steps: [
+      { label: '全音符 · 4 拍', detail: '只有空心符头，没有符干；最长的基础时值。', notes: [sn(72, 'C5')], staffValue: 'whole', duration: 1100 },
+      { label: '二分音符 · 2 拍', detail: '空心符头 + 符干；时值是全音符的一半。', notes: [sn(72, 'C5')], staffValue: 'half', duration: 900 },
+      { label: '四分音符 · 1 拍', detail: '实心符头 + 符干；最常用的基本单位。', notes: [sn(72, 'C5')], staffValue: 'quarter', duration: 700 },
+      { label: '八分音符 · 半拍', detail: '实心符头 + 符干 + 一条符尾；两个八分 = 一个四分。', notes: [sn(72, 'C5')], staffValue: 'eighth', duration: 500 },
+    ],
+    facts: [
+      '以四分音符为一拍：全音符 4 拍、二分 2 拍、四分 1 拍、八分半拍。',
+      '符干方向由音符在谱表里的高低决定：中线以上朝下，中线以下朝上。',
+      '附点把时值增加一半：附点四分 = 1.5 拍。',
+      '时值改变不会改变音高：这四个音符在钢琴上都是同一个 C5。',
+    ],
+  },
+  {
+    slug: 'staff-quiz-g4',
+    prompt: '谱面上这个音，在钢琴上是哪个键？',
+    hint: '先确认谱号，再从底线 E4 往上数：一线、一间、二线。',
+    tags: ['五线谱', '验证', '基础'],
+    visual: 'staff',
+    staff: { clef: 'treble' },
+    intro: '看谱找键的最小闭环：认出谱号 → 数到线 / 间 → 在琴上点出来。',
+    steps: [],
+    quiz: {
+      expectedPc: 7,
+      staff: { clef: 'treble', midi: 67 },
+      success: '正确：高音谱表第二线是 G4（MIDI 67）。',
+      fail: '再数一遍：一线 E4 → 一间 F4 → 二线 G4。',
+    },
+    facts: [
+      '高音谱表第二线 = G4，这是高音谱号名字的来源。',
+      '作答只校验音级，任意八度都算；真实读谱时八度也要一起看。',
+      '把「线 → 音」练成条件反射，比背口诀更可靠。',
+    ],
+  },
+  {
+    slug: 'staff-drill-treble',
+    prompt: '高音谱表随机出题：看到音符，能在琴上点出来吗？',
+    hint: '先数线间，再找键；答错可以继续试，答对自动下一题。',
+    tags: ['五线谱', '验证'],
+    visual: 'staffDrill',
+    drill: { clef: 'treble', lowMidi: 60, highMidi: 81, rounds: 8 },
+    intro: '这是高音谱表的看谱听写：题目只给谱面位置，不给音名。八题一轮，连对会累计。',
+    steps: [],
+    facts: [
+      '练习范围：C4（下加一线）到 A5（上加一线），全部是白键。',
+      '先固定「一线 E4」和「三线 B4」两个锚点，其余位置用二度 / 三度推算。',
+      '答错不扣分，但会打断连对；连对记录比正确率更能反映熟练度。',
+    ],
+  },
+  {
+    slug: 'staff-drill-bass',
+    prompt: '低音谱表随机出题：左手区域还认得出来吗？',
+    hint: '低音谱表一线是 G2，不是 E4；先记住这条，再往上数。',
+    tags: ['五线谱', '验证'],
+    visual: 'staffDrill',
+    drill: { clef: 'bass', lowMidi: 41, highMidi: 60, rounds: 8 },
+    intro: '低音谱表最容易「按高音谱表数错」：同样的位置，音名完全不同。这里专门练左手区域。',
+    steps: [],
+    facts: [
+      '练习范围：F2（下加一间）到 C4（上加一线）。',
+      '低音谱表五条线：G2 B2 D3 F3 A3；四个间：A2 C3 E3 G3。',
+      '低音谱号（F clef）的两个点夹住第四线 F3，这是它的定位标记。',
+    ],
+  },
+  {
+    slug: 'staff-drill-both',
+    prompt: '高低音谱号混在一起：同一个位置，还是同一个音吗？',
+    hint: '每道题先看谱号；谱号一变，同一根线就换音名。',
+    tags: ['五线谱', '验证', '对比'],
+    visual: 'staffDrill',
+    drill: { clef: 'both', lowMidi: 48, highMidi: 72, rounds: 10 },
+    intro: '混合练习：谱号在题与题之间切换，逼你先确认坐标原点，再数线间。',
+    steps: [],
+    facts: [
+      '同一个「二线」：高音谱表是 G4，低音谱表是 B2。',
+      '练熟之后，看谱的第一眼应该落在谱号上，而不是音符上。',
+      '十题一轮；连对记录会保留本轮最高值。',
+    ],
+  },
+];

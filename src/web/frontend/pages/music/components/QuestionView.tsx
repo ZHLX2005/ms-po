@@ -11,6 +11,8 @@ import RhythmStage from './stage/RhythmStage';
 import TimbreBars from './stage/TimbreBars';
 import WaveStage from './stage/WaveStage';
 import StaffStage from './stage/StaffStage';
+import StaffMap from './stage/StaffMap';
+import StaffDrill from './stage/StaffDrill';
 
 function marksOfStep(step: DemoStep): PianoMarks {
   const marks: PianoMarks = {};
@@ -59,6 +61,7 @@ export default function QuestionView({ question, api }: { question: QuestionSpec
 
   const q = question;
   const hasSteps = q.steps.length > 0;
+  const isDrill = q.visual === 'staffDrill' && !!q.drill;
   const currentStep = q.steps[current];
 
   useEffect(() => {
@@ -66,6 +69,10 @@ export default function QuestionView({ question, api }: { question: QuestionSpec
     setCurrent(-1);
     setFeedback(null);
     apiRef.current.setKeyHandler(null);
+    if (isDrill) {
+      apiRef.current.setMarks({});
+      return undefined;
+    }
     apiRef.current.setMarks(overviewMarks(q));
     if (!q.quiz && auto && q.steps.length) {
       const timer = window.setTimeout(() => {
@@ -75,7 +82,7 @@ export default function QuestionView({ question, api }: { question: QuestionSpec
       return () => window.clearTimeout(timer);
     }
     return undefined;
-  }, [q, auto]);
+  }, [q, auto, isDrill]);
 
   useEffect(() => {
     if (!playing) return;
@@ -96,7 +103,7 @@ export default function QuestionView({ question, api }: { question: QuestionSpec
   }, [playing, current, q]);
 
   useEffect(() => {
-    if (!q.quiz) return undefined;
+    if (!q.quiz || isDrill) return undefined;
     apiRef.current.setKeyHandler((midi) => {
       const ok = pcOf(midi) === q.quiz!.expectedPc;
       setFeedback(ok ? 'ok' : 'no');
@@ -105,7 +112,12 @@ export default function QuestionView({ question, api }: { question: QuestionSpec
       });
     });
     return () => apiRef.current.setKeyHandler(null);
-  }, [q]);
+  }, [q, isDrill]);
+
+  /** 谱面点击 → 在钢琴上试听；这是「谱面 → 琴键」的快速映射。 */
+  const pickFromStage = (midi: number) => {
+    apiRef.current.playNote(midi, { ms: 900 });
+  };
 
   const jump = (index: number) => {
     setPlaying(false);
@@ -124,13 +136,13 @@ export default function QuestionView({ question, api }: { question: QuestionSpec
   };
 
   return (
-    <div className="q-view">
+    <div className="q-view" key={q.slug}>
       <div className="q-head">
         <h1 className="q-prompt">{q.prompt}</h1>
         {q.hint && <p className="q-hint">{q.hint}</p>}
         <div className="q-meta">
           <span className="q-meta-tags">{q.tags.map((t) => <b key={t}>{t}</b>)}</span>
-          {!q.quiz && hasSteps && (
+          {!q.quiz && !isDrill && hasSteps && (
             <span className="q-controls">
               <button type="button" className="q-btn primary" onClick={() => (playing ? setPlaying(false) : replay())}>
                 {playing ? '暂停' : '播放'}
@@ -142,7 +154,8 @@ export default function QuestionView({ question, api }: { question: QuestionSpec
               </label>
             </span>
           )}
-          {q.quiz && <span className="q-quiz-note">点钢琴作答 · 任意八度都算</span>}
+          {q.quiz && !isDrill && <span className="q-quiz-note">点钢琴作答 · 任意八度都算</span>}
+          {isDrill && <span className="q-quiz-note">随机出题 · 点琴作答 · 连对有统计</span>}
         </div>
       </div>
 
@@ -153,11 +166,13 @@ export default function QuestionView({ question, api }: { question: QuestionSpec
       {q.visual === 'roll' && hasSteps && <ScoreRoll question={q} current={current} />}
       {q.visual === 'explain' && hasSteps && <TimbreBars timbreId={currentStep?.timbreId} midi={currentStep?.notes[0]?.midi ?? 60} />}
       {q.visual === 'wave' && hasSteps && <WaveStage timbreId={currentStep?.timbreId} midi={currentStep?.notes[0]?.midi ?? 60} />}
-      {q.visual === 'staff' && <StaffStage activeSide={currentStep?.side} />}
+      {q.visual === 'staff' && <StaffStage question={q} current={current} onPick={pickFromStage} />}
+      {q.visual === 'staffMap' && <StaffMap onPick={pickFromStage} activeMidi={currentStep?.notes[0]?.midi ?? null} />}
+      {isDrill && <StaffDrill spec={q.drill!} api={api} />}
 
-      {q.quiz && (
+      {q.quiz && !isDrill && (
         <div className={`quiz-box ${feedback ?? ''}`}>
-          <span className="quiz-kicker">在钢琴上点出答案</span>
+          <span className="quiz-kicker">{q.quiz.staff ? '看点谱，在钢琴上找键' : '在钢琴上点出答案'}</span>
           <b>{feedback === 'ok' ? q.quiz.success : feedback === 'no' ? q.quiz.fail : '先听提示，再点键；点错可以继续试。'}</b>
         </div>
       )}

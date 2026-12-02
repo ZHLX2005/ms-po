@@ -7,11 +7,22 @@ type Props = {
   activeSlug: string;
   tags: readonly QTag[];
   settingsActive: boolean;
+  cookbookActive: boolean;
   onSelect: (slug: string) => void;
   onSettings: () => void;
+  onCookbook: () => void;
 };
 
-export default function QuestionList({ questions, activeSlug, tags, settingsActive, onSelect, onSettings }: Props) {
+export default function QuestionList({
+  questions,
+  activeSlug,
+  tags,
+  settingsActive,
+  cookbookActive,
+  onSelect,
+  onSettings,
+  onCookbook,
+}: Props) {
   const [query, setQuery] = useState('');
   const [tag, setTag] = useState<QTag | ''>('');
 
@@ -85,6 +96,13 @@ export default function QuestionList({ questions, activeSlug, tags, settingsActi
       </div>
 
       <div className="q-index-foot">
+        <button type="button" className={`q-settings q-cookbook${cookbookActive ? ' on' : ''}`} onClick={onCookbook}>
+          <span className="q-gear">▤</span>
+          <span>
+            <b>Cookbook 手册</b>
+            <em>键盘 / 五线谱 / 加题 / 排查</em>
+          </span>
+        </button>
         <button type="button" className={`q-settings${settingsActive ? ' on' : ''}`} onClick={onSettings}>
           <span className="q-gear">⚙</span>
           <span>

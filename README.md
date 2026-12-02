@@ -46,15 +46,16 @@ npm test                # lint + typecheck + build + smoke + unit
 
 - `#/music`：进入第一题。
 - `#/music/<slug>`：直接打开某个概念，可收藏、可分享、可后退。
+- `#/music/cookbook`：一页纸速查（键盘、五线谱、加题、CLI、排查），音名可直接点响。
 - `#/music/settings`：键盘绑定与钢琴设置。
 
 左侧问题库支持关键词搜索与标签 filter（音阶 / 和弦 / 音程 / 节奏 / 调性 / 音色 /
-对比 / 基础 / 验证）。每道题的数据只描述「步骤 + 标记 + 文案」，页面共用同一套播放引擎：
+对比 / 基础 / 五线谱 / 验证）。每道题的数据只描述「步骤 + 标记 + 文案」，页面共用同一套播放引擎：
 自动逐步 `setMarks` + `playNote`，可暂停、重播、跳步；验证题把钢琴点击接管为作答。
 新增一个问题只需要在 `questions/<子目录>.ts` 写一份 `QuestionSpec` 并在
 `registry.ts` 登记，路由与 filter 会自动带上它，不需要新页面文件。
 
-当前 25 题分布：
+当前 34 题分布：
 
 | 子目录 | 概念 |
 | --- | --- |
@@ -63,11 +64,12 @@ npm test                # lint + typecheck + build + smoke + unit
 | `intervals.ts` | 纯五 vs 纯八、13 音程全览、A4 频率、泛音列 |
 | `rhythm.ts` | 切分、3/4 拍 |
 | `keys.ts` | G 大调调号、关系小调、五度圈、中央 C 与谱号 |
+| `staff.ts` | 五线谱线间、加线、大谱表、等音写法、音符时值、谱面验证与随机听写 |
 | `timbre.ts` | 同音高不同音色、波形配方、ADSR 包络 |
 | `compare.ts` | 三和弦 vs maj7、大三 vs sus4 |
 | `quiz.ts` | 找 C4 / F♯4 / 第 3 级，点琴作答 |
 
-## 六种舞台渲染
+## 八种舞台渲染
 
 问题数据里的 `visual` 决定钢琴上方显示哪种图解，钢琴本身不变：
 
@@ -76,7 +78,12 @@ npm test                # lint + typecheck + build + smoke + unit
 - `grid`：节奏网格，步进落点与当前格高亮，配节拍器「哒」。
 - `explain`：谐波频谱条 + 频率数字，讲音色/泛音。
 - `wave`：由 `TIMBRES` 的谐波配方实时算出**波形曲线**，并画 ADSR **包络曲线**。
-- `staff`：高音/低音谱号对照，展示同一个 C4 的两种记谱位置。
+- `staff`：一行或大谱表两行，按数据里的音高画线、间、加线、临时记号与时值；
+  谱面音符可点，点了就在钢琴上响。
+- `staffMap`：高音 / 低音两套谱的「线间 ↔ 琴键」映射表；整条线 / 间都是可点热区，
+  不用瞄准小圆点，右侧列表同步高亮并报出 MIDI。
+- `staffDrill`：随机谱面听写；只给谱面不给音名，点琴作答，连对计数、正确率、
+  提示与换题，一轮结束给成绩。出题池只取落在谱表加线范围内的音。
 
 声音全部由 `pages/music/audio/synth.ts` 用零依赖 Web Audio 合成：谐波加法 + ADSR，
 不下载任何音频采样。音色切换、音量、`tick` 都由底部钢琴坞统一管理。
@@ -123,18 +130,21 @@ src/web/frontend/pages/music/
   index.tsx                           页面装配：问题库 + 问题页/设置页 + PianoDock
   types.ts                            StageApi / QuestionSpec / DemoStep / KeyboardConfig
   theory.ts                           乐理纯函数：音阶/和弦/音程/调性/频率
+  staff.ts                            五线谱坐标：音高 ↔ 第几线/间、加线、位置名、出题池
   audio/synth.ts                      Web Audio 合成引擎（7 种音色 + analyser + tick）
   questions/
     helpers.ts                        谱子构建器：scaleSteps / chordSteps / sideFrom...
     registry.ts                       问题注册表 + filter 标签
-    scales.ts chords.ts intervals.ts rhythm.ts keys.ts timbre.ts compare.ts quiz.ts
+    scales.ts chords.ts intervals.ts rhythm.ts keys.ts staff.ts timbre.ts compare.ts quiz.ts
   components/
-    QuestionList.tsx                  搜索 + 标签 filter + 设置入口
+    QuestionList.tsx                  搜索 + 标签 filter + 设置 / Cookbook 入口
     QuestionView.tsx                  统一播放引擎：步骤/暂停/重播/跳步/验证
+    CookbookPage.tsx                  一页纸速查（独立文本页，音名可试听）
     PianoDock.tsx                     可拖拽高度 + 工具条 + 物理键盘分发
     Piano.tsx                         88 键键盘（21–108），键面标记与手势
     stage/                            ScoreRoll / CompareStage / RhythmStage /
-                                      TimbreBars / WaveStage / StaffStage
+                                      TimbreBars / WaveStage / StaffStage /
+                                      StaffSVG / StaffMap / StaffDrill
   settings/
     keyboard.ts                       键位 ↔ MIDI 映射与持久化
     KeyboardSettings.tsx              设置页
