@@ -28,16 +28,24 @@ export function schemaName(actionId: string): string {
   return camel + 'Input';
 }
 
+/** actionId 末段 → 合法 JS 标识符：连字符当单词分隔，首字母大写后续段（export-xml → exportXml）。 */
+function toIdentifier(seg: string): string {
+  const parts = seg.split(/[^A-Za-z0-9_$]+/).filter(Boolean);
+  if (!parts.length) return 'action';
+  const camel = parts.map((p, i) => (i === 0 ? p : p[0]!.toUpperCase() + p.slice(1))).join('');
+  return /^[0-9]/.test(camel) ? `a${camel}` : camel;
+}
+
 /** 前端方法名：取 actionId 最后一段，撞名时加模块前缀（home.greet 与 x.greet → greet / xGreet）。 */
 export function clientMethodNames(actions: ZodBoundAction[]): Map<string, string> {
   const used = new Set<string>();
   const names = new Map<string, string>();
   for (const a of actions) {
     const parts = a.id.split('.');
-    const base = parts[parts.length - 1]!;
+    const base = toIdentifier(parts[parts.length - 1]!);
     let candidate = base;
     if (used.has(candidate)) {
-      const module = parts.length > 1 ? parts[parts.length - 2]! : 'action';
+      const module = parts.length > 1 ? toIdentifier(parts[parts.length - 2]!) : 'action';
       candidate = module + base[0]!.toUpperCase() + base.slice(1);
       let n = 2;
       while (used.has(candidate)) candidate = `${module}${base[0]!.toUpperCase()}${base.slice(1)}${n++}`;

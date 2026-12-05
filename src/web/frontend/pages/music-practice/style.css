@@ -1,0 +1,165 @@
+/* 跟手练习（music-practice）：曲目库页的导入面板 + 单曲目练习页（五线谱舞台 + 控制条 +
+   钢琴上方的下落音符）。列表页 / 内层页顶栏 / 钢琴坞的版式在 assets/music-stage.css。
+
+   谱面按「印刷谱」的样子画：线、符头、符干、连梁、延音线一律墨色；
+   颜色只承担两个信息——左手 = 墨绿，现在这一拍 = 陶土色，不做装饰性发光。 */
+/* 练习页：工作区本身不滚，谱面在自己的卡片里滚 —— 控制条和钢琴永远在视野里，
+   拖动钢琴坞的把手改变高度时，谱面跟着自动让位。
+   左右内边距与内层顶栏一致（clamp(18px, 2.6vw, 40px)）——谱面卡片的左边缘
+   就是页面头部内容的左边缘，两者直接对齐。顶部只留 8px：标题与基础信息都在顶栏那一行，
+   页面不再另起页头——这一屏的高度要留给谱面。 */
+.lab-work--fit { display: flex; flex-direction: column; overflow: hidden; padding: 8px clamp(18px, 2.6vw, 40px) 8px; }
+.lab-work--fit .pp-view { flex: 1; min-height: 0; width: 100%; }
+
+/* 标题悬浮层里的内容：副标题 + 谱面档案 + 谱面备注 */
+.ppf-sub { margin: 0 0 8px; font-size: 11px; color: var(--mp-dim); }
+.ppf-head {
+  font-size: 9.5px; letter-spacing: 0.14em; color: var(--mp-faint);
+  padding-bottom: 7px; margin-bottom: 7px; border-bottom: 1px solid var(--mp-line);
+}
+.ppf-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 22px; margin: 0; }
+.ppf-row { display: flex; align-items: baseline; gap: 8px; font-size: 11px; line-height: 1.5; }
+.ppf-row dt { color: var(--mp-faint); white-space: nowrap; }
+.ppf-row dd { margin: 0; color: var(--mp-text); font-weight: 600; }
+.ppf-note { margin: 9px 0 0; padding-top: 8px; border-top: 1px solid var(--mp-line); font-size: 11px; line-height: 1.6; color: var(--mp-dim); }
+
+.pp-view { max-width: none; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+
+.pp-empty { max-width: 520px; margin: 70px auto; text-align: center; }
+.pp-empty b { display: block; font-size: 16px; color: var(--mp-text); }
+.pp-empty p { font-size: 12px; line-height: 1.8; color: var(--mp-dim); }
+
+/* ---------- 五线谱 ---------- */
+/* min-height 别顶太高：练习页是「不滚的一屏」，谱面卡片占太高会把控制条挤出视野
+   （钢琴坞还在下面占着），谱面自己有滚动条，矮一点反而把控制条留给用户。 */
+.ps-wrap {
+  flex: 1 1 auto; min-height: 120px;
+  border: 1px solid var(--mp-line); border-radius: 12px; background: var(--mp-panel);
+  padding: 10px 14px; overflow: auto; scroll-behavior: smooth;
+}
+.ps-svg { width: 100%; min-width: 780px; max-width: 1060px; margin: 0 auto; height: auto; display: block; }
+.ps-line { stroke: #cfcabd; stroke-width: 0.8; }
+.ps-bar { stroke: #9a958a; stroke-width: 1; }
+.ps-brace { fill: none; stroke: var(--mp-ink); stroke-width: 1.6; }
+/* 当前小节的底色：只做一层很淡的陶土色雾气，画在谱线下面（见 PracticeStaff 的绘制顺序） */
+.ps-band { fill: rgba(162, 84, 28, 0.07); }
+.ps-clef { fill: var(--mp-ink); font-family: 'Noto Music', 'Segoe UI Symbol', serif; font-size: 46px; }
+.ps-keysig { fill: var(--mp-ink); font-size: 17px; font-weight: 700; }
+.ps-timesig text { fill: var(--mp-ink); font-size: 21px; font-weight: 700; text-anchor: middle; font-family: Georgia, 'Times New Roman', serif; }
+.ps-phrase { fill: var(--mp-faint); font-size: 10px; letter-spacing: 0.06em; }
+.ps-phrase.on { fill: var(--mp-amber); font-weight: 600; }
+.ps-mnum { fill: var(--mp-faint); font-size: 9.5px; }
+.ps-mark { fill: var(--mp-dim); font-size: 12.5px; font-style: italic; font-family: Georgia, 'Times New Roman', serif; }
+
+.ps-note { cursor: pointer; }
+.ps-hit { fill: transparent; }
+.ps-head { fill: var(--mp-ink); }
+.ps-head.hollow { fill: var(--mp-panel); stroke: var(--mp-ink); stroke-width: 1.6; }
+.ps-stem { stroke: var(--mp-ink); stroke-width: 1.3; }
+.ps-flag { fill: none; stroke: var(--mp-ink); stroke-width: 1.6; }
+.ps-beam-line { stroke: var(--mp-ink); stroke-width: 4.2; stroke-linecap: butt; }
+.ps-tie { fill: none; stroke: var(--mp-ink); stroke-width: 1.5; }
+.ps-accent { fill: none; stroke: var(--mp-ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.ps-dot { fill: var(--mp-ink); }
+.ps-acc { fill: var(--mp-ink); font-size: 15px; font-weight: 700; }
+.ps-ledger { stroke: #6d685f; stroke-width: 1.2; }
+.ps-finger { fill: var(--mp-dim); font-size: 10px; text-anchor: middle; }
+.ps-lyric { fill: var(--mp-faint); font-size: 10px; text-anchor: middle; }
+
+/* 左手 = 墨绿；现在这一拍 = 陶土色 */
+.ps-note.hand-L .ps-head { fill: var(--mp-teal); }
+.ps-note.hand-L .ps-head.hollow { stroke: var(--mp-teal); }
+.ps-note.hand-L .ps-stem, .ps-note.hand-L .ps-flag { stroke: var(--mp-teal); }
+.ps-note.hand-L .ps-dot { fill: var(--mp-teal); }
+.ps-beam.hand-L .ps-stem, .ps-beam.hand-L .ps-beam-line { stroke: var(--mp-teal); }
+.ps-note.on .ps-head { fill: var(--mp-amber); }
+.ps-note.on .ps-head.hollow { fill: var(--mp-amber-soft); stroke: var(--mp-amber); }
+.ps-note.on .ps-stem, .ps-note.on .ps-flag { stroke: var(--mp-amber); }
+.ps-note.on .ps-finger { fill: var(--mp-amber); font-weight: 700; }
+.ps-beam.on .ps-stem, .ps-beam.on .ps-beam-line { stroke: var(--mp-amber); }
+
+.ps-rest { fill: var(--mp-ink); }
+.ps-rest-line { fill: none; stroke: var(--mp-ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.ps-rest.on { fill: var(--mp-amber); }
+.ps-rest-line.on { stroke: var(--mp-amber); }
+.ps-cursor line { stroke: var(--mp-violet); stroke-width: 1.4; }
+.ps-cursor path { fill: var(--mp-violet); }
+
+/* ---------- 控制条 ---------- */
+.pp-bar {
+  flex: none;
+  border: 1px solid var(--mp-line); border-radius: 12px; background: var(--mp-panel);
+  padding: 12px 16px 13px; display: flex; flex-direction: column; gap: 9px;
+}
+.pp-row { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.pp-read { display: flex; flex-wrap: wrap; gap: 12px; align-items: baseline; font-size: 11.5px; }
+.pp-pos { font-size: 13.5px; }
+.pp-pos b { color: var(--mp-amber); }
+.pp-dim { color: var(--mp-dim); }
+.pp-stats b { color: var(--mp-teal); }
+.pp-keys { margin-left: auto; color: var(--mp-faint); font-size: 10px; }
+
+.pp-track {
+  position: relative; height: 28px; border-radius: 8px; overflow: hidden;
+  border: 1px solid var(--mp-line); background: var(--mp-panel-2);
+  cursor: pointer; touch-action: none;
+}
+.pp-seg { position: absolute; top: 0; bottom: 0; background: transparent; border-right: 1px solid var(--mp-line); }
+.pp-seg.alt { background: rgba(30, 34, 39, 0.025); }
+.pp-tick { position: absolute; top: 62%; bottom: 0; width: 1px; background: var(--mp-line-2); }
+.pp-loop { position: absolute; top: 0; bottom: 0; background: var(--mp-violet-soft); border-left: 2px solid var(--mp-violet); border-right: 2px solid var(--mp-violet); }
+/* A / B 的落点：区间两端各一根竖标，看得出起点和终点分别在哪 */
+.pp-abmark { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; }
+.pp-abmark.a { background: var(--mp-teal); }
+.pp-abmark.b { background: var(--mp-amber); }
+.pp-abinfo { font-size: 10.5px; color: var(--mp-dim); white-space: nowrap; }
+.pp-abinfo b { color: var(--mp-text); }
+.pp-fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--mp-amber-soft); }
+.pp-knob { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1px; background: var(--mp-amber); }
+
+.pp-phrases { display: flex; flex-wrap: wrap; gap: 5px; }
+.pp-chip { border: 1px solid var(--mp-line); background: var(--mp-panel); color: var(--mp-dim); border-radius: 6px; padding: 4px 9px; font: inherit; font-size: 11px; cursor: pointer; }
+.pp-chip:hover { border-color: var(--mp-line-2); color: var(--mp-text); }
+.pp-chip.on { border-color: var(--mp-amber-line); background: var(--mp-amber-soft); color: var(--mp-amber); }
+
+.pp-ctrl { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+.pp-btn { border: 1px solid var(--mp-line); background: var(--mp-panel); color: var(--mp-text); border-radius: 7px; padding: 7px 11px; font: inherit; font-size: 11.5px; cursor: pointer; }
+.pp-btn:hover { border-color: var(--mp-line-2); }
+.pp-btn.on, .pp-btn.primary { border-color: var(--mp-amber-line); background: var(--mp-amber-soft); color: var(--mp-amber); }
+.pp-btn.mini { padding: 5px 8px; font-size: 10.5px; }
+.pp-sep { width: 1px; height: 16px; background: var(--mp-line); flex: none; }
+.pp-seg-ctl, .pp-ab { display: flex; gap: 4px; }
+.pp-rate { display: flex; gap: 7px; align-items: center; font-size: 11px; color: var(--mp-dim); }
+.pp-rate input { width: 96px; accent-color: var(--mp-amber); }
+.pp-check { display: flex; gap: 5px; align-items: center; font-size: 11px; color: var(--mp-dim); cursor: pointer; }
+.pp-check input { accent-color: var(--mp-amber); }
+
+/* ---------- 下落音符（portal 到钢琴上方） ---------- */
+.pr-roll { position: relative; height: 100%; overflow: hidden; border-radius: 8px 8px 0 0; background: var(--mp-panel-2); border: 1px solid var(--mp-line); border-bottom: 0; }
+.pr-bar { position: absolute; border-radius: 3px; background: var(--mp-amber); opacity: 0.7; display: flex; align-items: center; justify-content: center; }
+.pr-bar.hand-L { background: var(--mp-teal); }
+.pr-bar.on { opacity: 1; }
+.pr-bar i { font-style: normal; font-size: 8.5px; font-weight: 700; color: #ffffff; }
+.pr-hit { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--mp-amber-line); }
+
+/* ---------- 曲目库页的导入面板 ---------- */
+.pp-import-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 7px; }
+.pp-import-head b { font-size: 12px; color: var(--mp-text); }
+.pp-import-hint { margin: 0 0 8px; font-size: 11px; line-height: 1.65; color: var(--mp-dim); }
+.pp-import-hint strong { color: var(--mp-text); font-weight: 600; }
+.pp-json {
+  width: 100%; min-height: 130px; border: 1px solid var(--mp-line); border-radius: 8px;
+  background: var(--mp-panel); color: var(--mp-text); padding: 8px 9px;
+  font-family: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace; font-size: 10.5px; line-height: 1.55;
+  resize: vertical; outline: none;
+}
+.pp-json:focus { border-color: var(--mp-amber-line); }
+.pp-import-row { display: flex; gap: 6px; flex-wrap: wrap; }
+
+@media (max-width: 980px) {
+  .pp-keys { display: none; }
+}
+/* 矮屏：谱面说明那句先让位给谱面本身 */
+@media (max-height: 900px) {
+  .pp-note { display: none; }
+}

@@ -4,14 +4,14 @@
 // 顶栏壳和左侧栏壳看到的顺序、分组、隐藏结果必然一致。
 import { useMemo } from 'react';
 import { useStore } from '../store.js';
-import { NAV_PAGES } from './pages.js';
+import { NAV_PAGES, navPath } from './pages.js';
 import { buildNav, configFromSettings } from '../components/nav-model/index.js';
 import type { NavPage, NavSection, NavItem } from '../components/nav-model/index.js';
 
 /** 能进导航的页面（= 声明了 nav 的那些），转成 nav-model 需要的形状。 */
 export const NAV_ROUTE_PAGES: NavPage[] = NAV_PAGES.map((p) => ({
   id: p.id,
-  path: p.def.path,
+  path: navPath(p.def.path),
   title: p.title,
   order: p.order,
 }));

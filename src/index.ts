@@ -6,7 +6,8 @@ export { store, JsonStore, type StoreState, type Settings } from './core/store.j
 // 各业务域：模块类（装配）+ 域内规则
 export { HomeModule, homeModule } from './modules/home/index.js';
 export * as homeSettings from './modules/home/settings.js';
-export { MusicModule, musicModule } from './modules/music/index.js';
+export { MusicQnaModule, musicQnaModule } from './modules/musicqna/index.js';
+export { MusicPracticeModule, musicPracticeModule } from './modules/music-practice/index.js';
 export { SkillModule, skillModule } from './modules/skill/index.js';
 export { PlatformModule, platformModule } from './modules/platform/index.js';
 

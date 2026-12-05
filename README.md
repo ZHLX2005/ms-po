@@ -19,8 +19,8 @@
 npx ms-po serve
 ```
 
-默认打开 http://127.0.0.1:7654/#/music；端口被占会自动顺延，`--no-open` 可不开浏览器，
-`--port 7660` 可换端口。
+默认打开 http://127.0.0.1:7654/#/musicqna（问题库）；端口被占会自动顺延，`--no-open` 可不开浏览器，
+`--port 7660` 可换端口。跟手练习的曲目库在 `/#/music-practice`。
 
 本地开发：
 
@@ -42,20 +42,26 @@ npm run dev
 npm test                # lint + typecheck + build + smoke + unit
 ```
 
-## 一题一页
+## 两个模块：知识问答 / 跟手练习
 
-- `#/music`：进入第一题。
-- `#/music/<slug>`：直接打开某个概念，可收藏、可分享、可后退。
-- `#/music/cookbook`：一页纸速查（键盘、五线谱、加题、CLI、排查），音名可直接点响。
-- `#/music/settings`：键盘绑定与钢琴设置。
+页面按**垂直分层**组织：「切换条目的列表页」与「主要体验的内层页」是两个不同的全屏页，
+内层页上只有「‹ 返回」和一个 ⚙，没有侧栏，也没有模块切换条。列表页左上角的切换条在两个
+模块之间跳，它们只共用底部钢琴、键盘绑定与切换条本身。
 
-左侧问题库支持关键词搜索与标签 filter（音阶 / 和弦 / 音程 / 节奏 / 调性 / 音色 /
+**知识问答（`#/musicqna`）——一题一页**
+
+- `#/musicqna`：问题库，一屏看全所有题（搜索 + 标签过滤 + Cookbook 入口）。
+- `#/musicqna/<slug>`：直接打开某个概念，可收藏、可分享、可后退；未知 slug 回到问题库。
+- `#/musicqna/cookbook`：一页纸速查（键盘、五线谱、加题、CLI、排查），音名可直接点响。
+- 键盘绑定与钢琴设置沉在更内层的 `#/music-keys`（右上角 ⚙ 进入；旧的 `#/musicqna/settings` 会跳过来）。
+
+问题库页支持关键词搜索与标签 filter（音阶 / 和弦 / 音程 / 节奏 / 调性 / 音色 /
 对比 / 基础 / 五线谱 / 验证）。每道题的数据只描述「步骤 + 标记 + 文案」，页面共用同一套播放引擎：
 自动逐步 `setMarks` + `playNote`，可暂停、重播、跳步；验证题把钢琴点击接管为作答。
 新增一个问题只需要在 `questions/<子目录>.ts` 写一份 `QuestionSpec` 并在
 `registry.ts` 登记，路由与 filter 会自动带上它，不需要新页面文件。
 
-当前 34 题分布：
+当前 39 题分布：
 
 | 子目录 | 概念 |
 | --- | --- |
@@ -65,9 +71,25 @@ npm test                # lint + typecheck + build + smoke + unit
 | `rhythm.ts` | 切分、3/4 拍 |
 | `keys.ts` | G 大调调号、关系小调、五度圈、中央 C 与谱号 |
 | `staff.ts` | 五线谱线间、加线、大谱表、等音写法、音符时值、谱面验证与随机听写 |
+| `staff-reading.ts` | 谱号命名、调号、拍号、附点、休止符 |
 | `timbre.ts` | 同音高不同音色、波形配方、ADSR 包络 |
 | `compare.ts` | 三和弦 vs maj7、大三 vs sus4 |
 | `quiz.ts` | 找 C4 / F♯4 / 第 3 级，点琴作答 |
+
+**跟手练习（`#/music-practice`）——纯练习，不讲知识**
+
+- `#/music-practice`：曲目库，一屏看全所有练习谱（内置 3 首 + 已落盘的），卡片上带调号 /
+  拍号 / 速度 / 小节数 / 双手标记与练习进度；右上角「＋ 导入练习谱」粘贴 JSON 落盘。
+- `#/music-practice/<id>`：单曲目练习页（老的 `?score=<id>` 深链仍然认）。顶栏只有
+  「‹ 曲目库」和一个 ⚙，页面上没有侧栏、没有模块切换条，钢琴坞也不显示键位。
+- 页面主体是**整首五线谱**：每行 4 小节、游标按拍走、点音符跳转；双手谱（`clef: "grand"`）画成
+  大谱表——连谱号、上下两行谱表、双手分色、八分/十六分连梁、延音线、重音、力度与踏板记号。
+- 控制条：位置读数 + 可拖进度 + 分句 chip + 播放/暂停/上下音/开头 + 示范/跟手 +
+  不循环/本句循环/A–B + 速度 + 节拍器。谱面自己在卡片里滚，控制条与钢琴永远在视野里。
+- 跟手模式弹对了才往下走（双手谱要求同一拍的两只手都按对）；下落音符与琴键横向对齐。
+- 快捷键：空格 播放/暂停、←/→ 逐音、Home 回开头、`[` `]` 设 A/B、`L` 循环。
+
+练习谱 JSON 格式与 `score list / save / delete` 用法见 `assets/ms-po/SKILL.md`。
 
 ## 八种舞台渲染
 
@@ -85,7 +107,7 @@ npm test                # lint + typecheck + build + smoke + unit
 - `staffDrill`：随机谱面听写；只给谱面不给音名，点琴作答，连对计数、正确率、
   提示与换题，一轮结束给成绩。出题池只取落在谱表加线范围内的音。
 
-声音全部由 `pages/music/audio/synth.ts` 用零依赖 Web Audio 合成：谐波加法 + ADSR，
+声音全部由 `components/piano/synth.ts` 用零依赖 Web Audio 合成：谐波加法 + ADSR，
 不下载任何音频采样。音色切换、音量、`tick` 都由底部钢琴坞统一管理。
 
 ## 可拖拽的钢琴
@@ -93,12 +115,20 @@ npm test                # lint + typecheck + build + smoke + unit
 底部 `PianoDock` 是一条 16px 的拖拽线 + 工具条 + 88 键钢琴：
 
 - 往上拖变高、往下拖变矮，范围 190px–56vh，高度写入 `localStorage`（`ms-po.pianoHeight.v1`）。
-- 工具条显示当前基音、主行键位、上下邻键、Shift 提示、音量与音色。
+- 工具条显示当前基音、主行键位、上下邻键、Shift 提示、音量与音色；单曲目练习页传
+  `showKeys={false}`，只留音量与音色（练的是真琴，不需要键位说明）。
 - 鼠标/触摸按琴键与拖动滑奏都可用；物理键盘由 `PianoDock` 分发，输入框聚焦时不抢键。
+- 钢琴上方有一条「与琴键对齐」的轨道槽：跟手练习把下落音符 portal 进来，空槽不占高度。
+  声明了 `lane` 的页面会多两样东西：工具条上的「下落音符」开关（关掉后轨道整条收起，
+  琴键长满整个坞），以及轨道与琴键之间的一条拽线——拖它改「轨道 : 琴键」的比例，
+  音符会跟着轨道高度缩放（窗口始终是前方 5 拍）。开关与比例都记在 `localStorage`
+  （`ms-po.fallOpen.v1` / `ms-po.fallHeight.v1`）；坞太矮时轨道自动收起，拖高就回来。
 
-## 键盘绑定（设置页）
+## 键盘绑定（内层设置页）
 
-`#/music/settings` 可改：
+`#/music-keys` 可改（两个模块右上角的 ⚙ 都进这里；旧的 `#/musicqna/settings` 会跳过来）。
+键盘弹琴只是备用通道——有真琴的话练习不需要键盘，所以键位 UI 不出现在练习页上，只留在这个
+内层页，绑定好的键会直接标在下面的钢琴上：
 
 - 基音 `C3 / C4 / C5`；默认 C4。
 - 主行 12 个半音（默认 `z s x d c v g b h n j m`），点击输入框后按任意可绑键即可改。
@@ -114,40 +144,46 @@ node bin/po.mjs serve --no-open
 node bin/po.mjs routes
 node bin/po.mjs health
 node bin/po.mjs content get --json
+node bin/po.mjs score list --json
+node bin/po.mjs score save --file ./song.json
 ```
 
-`music.content.get/set` 这组 action 仍保留（15 条旧文案键，HTTP 等价
-`GET/POST /api/music/content`），用于兼容既有脚本与 smoke 对账；当前问题页的讲解文案
+`musicqna.content.get/set` 这组 action 仍保留（15 条旧文案键，HTTP 等价
+`GET/POST /api/musicqna/content`），用于兼容既有脚本与 smoke 对账；当前问题页的讲解文案
 以 `questions/*.ts` 的 `prompt / hint / intro / facts` 为准。
+`music-practice.score.list/save/delete`（HTTP `GET/POST /api/music-practice/scores`）
+是练习谱的读写删；JSON 格式见 `assets/ms-po/SKILL.md`。
 
 ## 代码地图
 
 ```
-src/modules/music/                    后端：旧文案读写 action（content.get / content.set）
-src/web/frontend/routes/music.ts      路由 /music/:slug?（默认题 / 设置页共用）
-src/web/frontend/app/shells/full/     全屏壳（只留舞台，不要侧栏）
-src/web/frontend/pages/music/
-  index.tsx                           页面装配：问题库 + 问题页/设置页 + PianoDock
-  types.ts                            StageApi / QuestionSpec / DemoStep / KeyboardConfig
-  theory.ts                           乐理纯函数：音阶/和弦/音程/调性/频率
-  staff.ts                            五线谱坐标：音高 ↔ 第几线/间、加线、位置名、出题池
-  audio/synth.ts                      Web Audio 合成引擎（7 种音色 + analyser + tick）
-  questions/
-    helpers.ts                        谱子构建器：scaleSteps / chordSteps / sideFrom...
-    registry.ts                       问题注册表 + filter 标签
-    scales.ts chords.ts intervals.ts rhythm.ts keys.ts staff.ts timbre.ts compare.ts quiz.ts
-  components/
-    QuestionList.tsx                  搜索 + 标签 filter + 设置 / Cookbook 入口
-    QuestionView.tsx                  统一播放引擎：步骤/暂停/重播/跳步/验证
-    CookbookPage.tsx                  一页纸速查（独立文本页，音名可试听）
-    PianoDock.tsx                     可拖拽高度 + 工具条 + 物理键盘分发
-    Piano.tsx                         88 键键盘（21–108），键面标记与手势
-    stage/                            ScoreRoll / CompareStage / RhythmStage /
-                                      TimbreBars / WaveStage / StaffStage /
-                                      StaffSVG / StaffMap / StaffDrill
-  settings/
-    keyboard.ts                       键位 ↔ MIDI 映射与持久化
-    KeyboardSettings.tsx              设置页
+src/modules/musicqna/                  后端：旧文案读写 action（content.get / content.set）
+src/modules/music-practice/            后端：练习谱 store + score.list / save / delete
+  schemas.ts                           练习谱契约（单声部 / {notes,beats} / 双手 {R,L}）
+  scores-store.ts                      store 读写、时值警告（按声部）
+  scores-default.ts                    内置示例谱（含双手大谱表 two-hand-etude）
+src/web/frontend/routes/musicqna.ts    路由 /musicqna/:slug?（问题库 / 一题一页 / cookbook）
+src/web/frontend/routes/music-practice.ts  路由 /music-practice/:scoreId?（曲目库 / 单曲目）
+src/web/frontend/routes/music-keys.ts  路由 /music-keys（内层设置页，不进导航）
+src/web/frontend/components/
+  theory/                              乐理纯函数 + 五线谱坐标（两个模块共用）
+  piano/                               PianoDock / 88 键键盘 / synth / 键位绑定
+  music-modules/                       列表页上的「知识问答 | 跟手练习」切换条
+  inner-top/                           内层页顶栏（‹ 返回 + ⚙）
+src/web/frontend/assets/music-stage.css  两个模块共用的版式（列表页 / 内层页 / 钢琴坞）
+src/web/frontend/pages/musicqna/
+  index.tsx                            薄路由：问题库 ↔ 单题页 ↔ cookbook
+  questions/                           QuestionSpec 注册表与 39 题
+  components/                          QuestionIndex / QuestionStage / QuestionView / CookbookPage / stage/*
+src/web/frontend/pages/music-practice/
+  index.tsx                            薄路由：曲目库 ↔ 单曲目练习页
+  useScores.ts                         两个页面共用的谱库读取
+  model.ts                             练习谱 → 时间轴（按声部累加时值、同一拍合成事件）
+  staffLayout.ts                       排版纯函数：分行 / 连梁分组 / 梁线几何 / 延音线
+  components/                          PracticeLibrary / PracticeStage / PracticeStaff / staffParts /
+                                       PracticeTransport / PracticeRoll
+src/web/frontend/pages/music-keys/
+  index.tsx                            键盘绑定与钢琴设置（内层全屏页）
 ```
 
 ## 参考仓库（music 组）
@@ -169,3 +205,6 @@ src/web/frontend/pages/music/
 - 问题不自己碰 DOM 或音频，统一通过 `StageApi.setMarks / playNote / setKeyHandler`。
 - 新增概念 = 一份 `QuestionSpec` + 注册表登记；新增「渲染方式」才需要加 `stage/` 组件。
 - 页面没有品牌栏与大标题；第一行就是问题本身。
+- 「切换条目」与「主要体验」是两个不同的全屏页：列表页一屏看全，内层页一屏只做一件事，
+  内层页上不再放侧栏与模块切换条。
+- 按键弹琴是备用通道（用户有真琴），键位 UI 只留在内层页 `#/music-keys`。

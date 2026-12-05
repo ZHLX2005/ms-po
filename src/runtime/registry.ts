@@ -19,7 +19,8 @@ import { cliPathsOf } from './spec.js';
 import { platformModule } from '../modules/platform/index.js';
 import { homeModule } from '../modules/home/index.js';
 import { skillModule } from '../modules/skill/index.js';
-import { musicModule } from '../modules/music/index.js';
+import { musicQnaModule } from '../modules/musicqna/index.js';
+import { musicPracticeModule } from '../modules/music-practice/index.js';
 
 export class Registry {
   private constructor(
@@ -84,7 +85,7 @@ export class Registry {
 }
 
 /** 模块元组：平台 + 各业务域（tests/unit/registry.test.mjs 对账模块目录一一对应）。 */
-export const MODULES = [platformModule, homeModule, musicModule, skillModule] as const;
+export const MODULES = [platformModule, homeModule, musicQnaModule, musicPracticeModule, skillModule] as const;
 
 /** 全项目唯一注册表实例：CliApp / ApiRouter / 编程入口都从它取 action 与命令表。 */
 export const registry = Registry.create(MODULES);

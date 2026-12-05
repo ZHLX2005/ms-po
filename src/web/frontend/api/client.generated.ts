@@ -11,8 +11,14 @@ import type {
   settingSetInput,
 } from '../../../modules/home/schemas.js';
 import type {
-  musicContentSetInput,
-} from '../../../modules/music/schemas.js';
+  musicPracticeScoreDeleteInput,
+  musicPracticeScoreExportXmlInput,
+  musicPracticeScoreImportXmlInput,
+  musicPracticeScoreSaveInput,
+} from '../../../modules/music-practice/schemas.js';
+import type {
+  musicqnaContentSetInput,
+} from '../../../modules/musicqna/schemas.js';
 import type {
   skillGetInput,
   skillInstallInput,
@@ -26,9 +32,16 @@ import type {
   SetSettingsAction,
 } from '../../../modules/home/actions/_manifest.generated.js';
 import type {
+  ScoreDeleteAction,
+  ScoreExportXmlAction,
+  ScoreImportXmlAction,
+  ScoreListAction,
+  ScoreSaveAction,
+} from '../../../modules/music-practice/actions/_manifest.generated.js';
+import type {
   ContentGetAction,
   ContentSetAction,
-} from '../../../modules/music/actions/_manifest.generated.js';
+} from '../../../modules/musicqna/actions/_manifest.generated.js';
 import type {
   InstallAction,
   SkillGetAction,
@@ -54,10 +67,20 @@ export interface ApiClient {
   routes(): Promise<Awaited<ReturnType<InstanceType<typeof RoutesAction>['routes']>>>;
 /** 修改设置（PATCH 语义：只改传入的项） */
   set(input?: z.input<typeof settingSetInput>): Promise<Awaited<ReturnType<InstanceType<typeof SetSettingsAction>['setSettings']>>>;
-/** 读取乐理工作台的讲解文案（默认值 + CLI 改过的覆盖层） */
+/** 读取知识问答的讲解文案（默认值 + CLI 改过的覆盖层） */
   contentGet(): Promise<Awaited<ReturnType<InstanceType<typeof ContentGetAction>['get']>>>;
 /** 改一条讲解文案（--key scales.intro --text "…"） */
-  contentSet(input: z.input<typeof musicContentSetInput>): Promise<Awaited<ReturnType<InstanceType<typeof ContentSetAction>['set']>>>;
+  contentSet(input: z.input<typeof musicqnaContentSetInput>): Promise<Awaited<ReturnType<InstanceType<typeof ContentSetAction>['set']>>>;
+/** 删除一份练习谱（<id>；内置示例删掉后不再出现，重新落盘可恢复） */
+  delete(input: z.input<typeof musicPracticeScoreDeleteInput>): Promise<Awaited<ReturnType<InstanceType<typeof ScoreDeleteAction>['remove']>>>;
+/** 导出练习谱为 MusicXML 4.0（--id <id>；带原始 MusicXML 的谱原样吐回） */
+  exportXml(input: z.input<typeof musicPracticeScoreExportXmlInput>): Promise<Awaited<ReturnType<InstanceType<typeof ScoreExportXmlAction>['exportXml']>>>;
+/** 导入 MusicXML 为练习谱（--file <musicxml> 或 xml 字段），同 id 覆盖 */
+  importXml(input?: z.input<typeof musicPracticeScoreImportXmlInput>): Promise<Awaited<ReturnType<InstanceType<typeof ScoreImportXmlAction>['importXml']>>>;
+/** 列出练习谱（内置示例 + 已落盘的），用于跟手练习 */
+  list(): Promise<Awaited<ReturnType<InstanceType<typeof ScoreListAction>['list']>>>;
+/** 落盘一份练习谱（--file 谱子.json 或 --score "{…}"），同 id 覆盖 */
+  save(input?: z.input<typeof musicPracticeScoreSaveInput>): Promise<Awaited<ReturnType<InstanceType<typeof ScoreSaveAction>['save']>>>;
 /** 导出 skill 文档（并幂等安装） */
   skillGet(input?: z.input<typeof skillGetInput>): Promise<Awaited<ReturnType<InstanceType<typeof SkillGetAction>['get']>>>;
 /** 列出每个 group 含哪些 skill */
@@ -65,7 +88,7 @@ export interface ApiClient {
 /** 安装 skill、整组 skill 或全部 skill */
   install(input?: z.input<typeof skillInstallInput>): Promise<Awaited<ReturnType<InstanceType<typeof InstallAction>['install']>>>;
 /** 列出可装的 skill 与 group */
-  list(): Promise<Awaited<ReturnType<InstanceType<typeof SkillListAction>['list']>>>;
+  skillList(): Promise<Awaited<ReturnType<InstanceType<typeof SkillListAction>['list']>>>;
 }
 
 export function createApiClient(transport: Transport): ApiClient {
@@ -104,17 +127,53 @@ export function createApiClient(transport: Transport): ApiClient {
       const body = { "key": inp["key"], "value": inp["value"], "set": inp["set"], "dry-run": inp["dry-run"] };
       return (await transport.request("PATCH", path, body)) as Awaited<ReturnType<InstanceType<typeof SetSettingsAction>['setSettings']>>;
     },
-    // action: music.content.get
+    // action: musicqna.content.get
     async contentGet() {
-      const path = `/api/music/content`;
+      const path = `/api/musicqna/content`;
       return (await transport.request("GET", path)) as Awaited<ReturnType<InstanceType<typeof ContentGetAction>['get']>>;
     },
-    // action: music.content.set
-    async contentSet(input: z.input<typeof musicContentSetInput>) {
-      const inp = input ?? ({} as z.input<typeof musicContentSetInput>);
-      const path = `/api/music/content`;
+    // action: musicqna.content.set
+    async contentSet(input: z.input<typeof musicqnaContentSetInput>) {
+      const inp = input ?? ({} as z.input<typeof musicqnaContentSetInput>);
+      const path = `/api/musicqna/content`;
       const body = { "key": inp["key"], "text": inp["text"] };
       return (await transport.request("POST", path, body)) as Awaited<ReturnType<InstanceType<typeof ContentSetAction>['set']>>;
+    },
+    // action: music-practice.score.delete
+    async delete(input: z.input<typeof musicPracticeScoreDeleteInput>) {
+      const inp = input ?? ({} as z.input<typeof musicPracticeScoreDeleteInput>);
+      const path = `/api/music-practice/scores`;
+      const body = { "id": inp["id"] };
+      return (await transport.request("DELETE", path, body)) as Awaited<ReturnType<InstanceType<typeof ScoreDeleteAction>['remove']>>;
+    },
+    // action: music-practice.score.export-xml
+    async exportXml(input: z.input<typeof musicPracticeScoreExportXmlInput>) {
+      const inp = input ?? ({} as z.input<typeof musicPracticeScoreExportXmlInput>);
+      let path = `/api/music-practice/scores/export-xml`;
+      const q = new URLSearchParams();
+      if (inp["id"] !== undefined) q.set("id", String(inp["id"]));
+      const query = q.toString();
+      if (query) path += (path.includes('?')) ? '&' + query : '?' + query;
+      return (await transport.request("GET", path)) as Awaited<ReturnType<InstanceType<typeof ScoreExportXmlAction>['exportXml']>>;
+    },
+    // action: music-practice.score.import-xml
+    async importXml(input?: z.input<typeof musicPracticeScoreImportXmlInput>) {
+      const inp = input ?? ({} as z.input<typeof musicPracticeScoreImportXmlInput>);
+      const path = `/api/music-practice/scores/import-xml`;
+      const body = { "xml": inp["xml"], "file": inp["file"], "id": inp["id"], "title": inp["title"], "source": inp["source"] };
+      return (await transport.request("POST", path, body)) as Awaited<ReturnType<InstanceType<typeof ScoreImportXmlAction>['importXml']>>;
+    },
+    // action: music-practice.score.list
+    async list() {
+      const path = `/api/music-practice/scores`;
+      return (await transport.request("GET", path)) as Awaited<ReturnType<InstanceType<typeof ScoreListAction>['list']>>;
+    },
+    // action: music-practice.score.save
+    async save(input?: z.input<typeof musicPracticeScoreSaveInput>) {
+      const inp = input ?? ({} as z.input<typeof musicPracticeScoreSaveInput>);
+      const path = `/api/music-practice/scores`;
+      const body = { "file": inp["file"], "score": inp["score"] };
+      return (await transport.request("POST", path, body)) as Awaited<ReturnType<InstanceType<typeof ScoreSaveAction>['save']>>;
     },
     // action: skill.get
     async skillGet(input?: z.input<typeof skillGetInput>) {
@@ -142,7 +201,7 @@ export function createApiClient(transport: Transport): ApiClient {
       return (await transport.request("POST", path, body)) as Awaited<ReturnType<InstanceType<typeof InstallAction>['install']>>;
     },
     // action: skill.list
-    async list() {
+    async skillList() {
       const path = `/api/skills`;
       return (await transport.request("GET", path)) as Awaited<ReturnType<InstanceType<typeof SkillListAction>['list']>>;
     },

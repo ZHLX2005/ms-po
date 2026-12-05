@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { mkdtempSync, readFileSync, existsSync } from 'node:fs';
+import { mkdtempSync, readFileSync, existsSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -161,4 +161,56 @@ test('setting：导航摆法经 CLI 往返（同一个 store），后端不校�
   await cli(['setting', 'set', '--set', 'navHidden=no_such_page', '--json']);
   const get3 = JSON.parse((await cli(['setting', 'get', '--json'])).stdout);
   assert.ok(get3.settings.navHidden.includes('no_such_page'), '未知页面 id 应原样保存（前端负责忽略）');
+});
+
+test('score：练习谱经 CLI 落盘 → 列出 → 删除（AI 识别结果的结构化数据闭环）', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'ms-po-score-'));
+  const env = { ...process.env, MS_PO_STORE: join(dir, 'store.json') };
+  const cli = (args) => exec(process.execPath, [BIN, ...args], { cwd: dir, env });
+
+  // 内置示例开箱可用
+  const list0 = JSON.parse((await cli(['score', 'list', '--json'])).stdout);
+  assert.ok(list0.scores.some((s) => s.id === 'ode-to-joy'), '缺内置示例谱');
+
+  // 落盘一份「AI 整理的简谱」：时值故意错一小节，验证 warnings 仍会返回
+  const file = join(dir, 'jasmine.json');
+  writeFileSync(
+    file,
+    JSON.stringify({
+      id: 'jasmine',
+      title: '茉莉花',
+      key: 'C',
+      timeSig: [4, 4],
+      bpm: 84,
+      measures: [
+        [{ degree: 3, len: 1 }, { degree: 3, len: 0.5 }, { degree: 5, len: 0.5 }, { degree: 6, len: 1 }, { degree: 1, len: 1, octave: 1 }],
+        [{ degree: 1, len: 1, octave: 1 }, { degree: 6, len: 1 }, { degree: 5, len: 1 }],
+      ],
+    }),
+    'utf8',
+  );
+  const saved = JSON.parse((await cli(['score', 'save', '--file', file, '--json'])).stdout);
+  assert.equal(saved.id, 'jasmine');
+  assert.equal(saved.measures, 2);
+  assert.equal(saved.status, 'ok');
+  assert.ok(saved.warnings.some((w) => w.includes('第 2 小节')), '时值对不上拍号应给出警告');
+
+  const list1 = JSON.parse((await cli(['score', 'list', '--json'])).stdout);
+  const hit = list1.scores.find((s) => s.id === 'jasmine');
+  assert.ok(hit, '落盘后应能列出');
+  assert.equal(hit.title, '茉莉花');
+
+  // 坏数据被拒（形状不合法）
+  await assert.rejects(
+    () => cli(['score', 'save', '--score', JSON.stringify({ title: 'x', key: 'C', measures: [] }), '--json']),
+    (err) => {
+      assert.match(JSON.parse(err.stdout).error, /练习谱不合法/);
+      return true;
+    },
+  );
+
+  const removed = JSON.parse((await cli(['score', 'delete', 'jasmine', '--json'])).stdout);
+  assert.equal(removed.status, 'ok');
+  const list2 = JSON.parse((await cli(['score', 'list', '--json'])).stdout);
+  assert.ok(!list2.scores.some((s) => s.id === 'jasmine'), '删除后不应再列出');
 });

@@ -3,8 +3,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-const { CLEF_BOTTOM, diaOf, ledgerSteps, midiOfStep, stepLabel, stepOf, drillPool } = await import(
-  '../../src/web/frontend/pages/music/staff.ts'
+const { CLEF_BOTTOM, diaOf, ledgerSteps, midiOfStep, stepLabel, stepOf, drillPool, keySigPcs, keySigSteps, accidentalInKey } = await import(
+  '../../src/web/frontend/components/theory/staff.ts'
 );
 
 test('谱表底线：高音 E4=64 / 低音 G2=43，第 0 步就是底线', () => {
@@ -64,4 +64,32 @@ test('出题池只收落在 -2..10 的白键，且不重复', () => {
     assert.ok(step >= -2 && step <= 10, `midi ${midi} 超出谱表`);
     assert.ok(![1, 3, 6, 8, 10].includes(midi % 12), `midi ${midi} 不该是黑键`);
   }
+});
+
+test('调号：D 大调两个升号 = F♯ + C♯，且画在标准位置', () => {
+  const d = { type: 'sharp', count: 2 };
+  assert.deepEqual([...keySigPcs(d)].sort((a, b) => a - b), [1, 6]);
+  assert.deepEqual(keySigSteps('treble', d), [8, 5]);
+  assert.deepEqual(keySigSteps('bass', d), [6, 3]);
+});
+
+test('调号：降号顺序与升号相反，F 大调一个降号是 B♭', () => {
+  const f = { type: 'flat', count: 1 };
+  assert.deepEqual([...keySigPcs(f)], [10]);
+  assert.deepEqual(keySigSteps('treble', f), [4]);
+  const seven = { type: 'flat', count: 7 };
+  assert.deepEqual([...keySigPcs(seven)], [10, 3, 8, 1, 6, 11, 4]);
+  assert.deepEqual(keySigSteps('bass', seven), [2, 5, 1, 4, 0, 3, -1]);
+});
+
+test('调号：7 个升号的 G♯ 写在谱表上方一间，不画加线', () => {
+  assert.deepEqual(keySigSteps('treble', { type: 'sharp', count: 7 }), [8, 5, 9, 6, 3, 7, 4]);
+});
+
+test('调号覆盖的临时记号不重复画：D 大调里的 F♯ / C♯ 无记号，调外黑键才有', () => {
+  const d = { type: 'sharp', count: 2 };
+  assert.equal(accidentalInKey(78, d), undefined);
+  assert.equal(accidentalInKey(73, d), undefined);
+  assert.equal(accidentalInKey(75, d), '♯');
+  assert.equal(accidentalInKey(78, undefined), '♯');
 });

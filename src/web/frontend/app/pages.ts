@@ -45,6 +45,15 @@ export const PAGES: PageEntry[] = Object.entries(DECLARATIONS)
 /** 进导航的页面（声明了 nav 的那些）。详情页 / 向导页不写 nav，因此天然不出现。 */
 export const NAV_PAGES = PAGES.filter((p) => p.def.nav);
 
+/**
+ * 导航链接要指向「入口页」，不能带路径参数：/musicqna/:slug? → /musicqna。
+ * 垂直分层的页面都是这样——进导航的是那一层的列表页，具体某一题 / 某一首谱子靠点进去。
+ */
+export function navPath(path: string): string {
+  const stripped = path.replace(/\/:[^/]*\??/g, '');
+  return stripped || '/';
+}
+
 /** 按 id 取页面，供「当前页高亮」这类反查用。 */
 export function pageById(id: string): PageEntry | undefined {
   return PAGES.find((p) => p.id === id);

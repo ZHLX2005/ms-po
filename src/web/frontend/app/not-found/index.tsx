@@ -4,7 +4,7 @@
 // 后者本身就是设计缺陷的产物（清单与组件表要人工对齐）。现在只有一种情况：
 // 这个路径没有对应页面——写清楚当前路径和怎么回去就够了。
 import { Link, useLocation } from 'react-router-dom';
-import { NAV_PAGES } from '../pages.js';
+import { NAV_PAGES, navPath } from '../pages.js';
 
 export default function NotFound() {
   const { pathname } = useLocation();
@@ -21,7 +21,7 @@ export default function NotFound() {
       </p>
       {first ? (
         <p>
-          <Link to={first.def.path}>回到「{first.title}」</Link>
+          <Link to={navPath(first.def.path)}>回到「{first.title}」</Link>
         </p>
       ) : null}
     </div>

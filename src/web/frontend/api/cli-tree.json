@@ -164,11 +164,11 @@
             "get"
           ],
           "action": {
-            "id": "music.content.get",
-            "module": "music",
-            "summary": "读取乐理工作台的讲解文案（默认值 + CLI 改过的覆盖层）",
+            "id": "musicqna.content.get",
+            "module": "musicqna",
+            "summary": "读取知识问答的讲解文案（默认值 + CLI 改过的覆盖层）",
             "usage": "content get",
-            "http": "GET /api/music/content"
+            "http": "GET /api/musicqna/content"
           },
           "children": []
         },
@@ -179,11 +179,95 @@
             "set"
           ],
           "action": {
-            "id": "music.content.set",
-            "module": "music",
+            "id": "musicqna.content.set",
+            "module": "musicqna",
             "summary": "改一条讲解文案（--key scales.intro --text \"…\"）",
             "usage": "content set",
-            "http": "POST /api/music/content"
+            "http": "POST /api/musicqna/content"
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "name": "score",
+      "path": [
+        "score"
+      ],
+      "action": null,
+      "children": [
+        {
+          "name": "delete",
+          "path": [
+            "score",
+            "delete"
+          ],
+          "action": {
+            "id": "music-practice.score.delete",
+            "module": "music-practice",
+            "summary": "删除一份练习谱（<id>；内置示例删掉后不再出现，重新落盘可恢复）",
+            "usage": "score delete",
+            "http": "DELETE /api/music-practice/scores"
+          },
+          "children": []
+        },
+        {
+          "name": "export-xml",
+          "path": [
+            "score",
+            "export-xml"
+          ],
+          "action": {
+            "id": "music-practice.score.export-xml",
+            "module": "music-practice",
+            "summary": "导出练习谱为 MusicXML 4.0（--id <id>；带原始 MusicXML 的谱原样吐回）",
+            "usage": "score export-xml",
+            "http": "GET /api/music-practice/scores/export-xml"
+          },
+          "children": []
+        },
+        {
+          "name": "import-xml",
+          "path": [
+            "score",
+            "import-xml"
+          ],
+          "action": {
+            "id": "music-practice.score.import-xml",
+            "module": "music-practice",
+            "summary": "导入 MusicXML 为练习谱（--file <musicxml> 或 xml 字段），同 id 覆盖",
+            "usage": "score import-xml",
+            "http": "POST /api/music-practice/scores/import-xml"
+          },
+          "children": []
+        },
+        {
+          "name": "list",
+          "path": [
+            "score",
+            "list"
+          ],
+          "action": {
+            "id": "music-practice.score.list",
+            "module": "music-practice",
+            "summary": "列出练习谱（内置示例 + 已落盘的），用于跟手练习",
+            "usage": "score list",
+            "http": "GET /api/music-practice/scores"
+          },
+          "children": []
+        },
+        {
+          "name": "save",
+          "path": [
+            "score",
+            "save"
+          ],
+          "action": {
+            "id": "music-practice.score.save",
+            "module": "music-practice",
+            "summary": "落盘一份练习谱（--file 谱子.json 或 --score \"{…}\"），同 id 覆盖",
+            "usage": "score save",
+            "http": "POST /api/music-practice/scores"
           },
           "children": []
         }
