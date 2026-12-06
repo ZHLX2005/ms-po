@@ -242,6 +242,27 @@
 .rail-hint { margin: 7px 0 0; font-size: 10.5px; line-height: 1.65; color: var(--mp-faint); }
 .rail-hint b { color: var(--mp-dim); }
 .rail-loopnow { margin: 7px 0 0; font-size: 10px; color: var(--mp-violet); }
+.rail-piano { display: flex; flex-direction: column; gap: 8px; }
+.rail-piano-row { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--mp-dim); }
+.rail-piano-row > span { flex: none; width: 34px; color: var(--mp-faint); }
+.rail-piano-row > b { flex: none; width: 26px; text-align: right; font-size: 10px; color: var(--mp-faint); font-weight: 500; }
+.rail-select {
+  flex: 1; min-width: 0; background: var(--mp-panel); color: var(--mp-text);
+  border: 1px solid var(--mp-line); border-radius: 6px; padding: 4px 6px; font-size: 10.5px;
+}
+.rail-piano-row input[type='range'] { flex: 1; min-width: 0; accent-color: var(--mp-amber); }
+.rail-switch {
+  display: flex; align-items: center; gap: 8px;
+  border: 1px solid var(--mp-line); border-radius: 7px; background: var(--mp-panel);
+  padding: 5px 8px; font: inherit; font-size: 11px; color: var(--mp-dim); cursor: pointer;
+}
+.rail-switch em { font-style: normal; margin-left: auto; font-size: 9.5px; color: var(--mp-faint); }
+.rail-switch-dot { flex: none; width: 22px; height: 12px; border-radius: 999px; background: var(--mp-line-2); position: relative; transition: background 0.15s; }
+.rail-switch-dot::after { content: ''; position: absolute; left: 2px; top: 2px; width: 8px; height: 8px; border-radius: 50%; background: #fff; transition: left 0.15s; }
+.rail-switch.on { color: var(--mp-amber); border-color: var(--mp-amber-line); background: var(--mp-amber-soft); }
+.rail-switch.on .rail-switch-dot { background: var(--mp-amber); }
+.rail-switch.on .rail-switch-dot::after { left: 12px; }
+.rail-switch.on em { color: var(--mp-amber); opacity: 0.75; }
 .rail-facts dl { margin: 0; display: flex; flex-direction: column; gap: 4px; font-size: 11px; }
 .rail-facts dl > div { display: flex; gap: 8px; }
 .rail-facts dt { flex: none; width: 58px; color: var(--mp-faint); }

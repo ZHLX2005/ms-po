@@ -3,6 +3,7 @@
 // 它和谱面、控制条读的是同一份引擎状态——所以在谱上点一下、拖动进度条、
 // 按 A/B，这一列的数字与高亮会同时跟着变（区域之间是联动的，不是四张互不相干的卡片）。
 import { CircleOff, Flag, Repeat, Repeat1, X } from 'lucide-react';
+import { TIMBRES, type Timbre } from '../../../components/piano/synth';
 import { eventIndexAt, measureIndexAt, measureRangeLabel, positionOf, type PracticeTimeline } from '../model';
 import type { LoopMark, LoopRange } from '../loop';
 import type { ScoreProfile } from '../profile';
@@ -27,6 +28,12 @@ type Props = {
   onLoop: (m: LoopMode) => void;
   onAnchor: (which: 'a' | 'b') => void;
   onClearAB: () => void;
+  timbre: Timbre;
+  setTimbre: (t: Timbre) => void;
+  volume: number;
+  setVolume: (v: number) => void;
+  laneOpen: boolean;
+  onLaneToggle: () => void;
 };
 
 function names(tl: PracticeTimeline, eventIndex: number): string {
@@ -96,6 +103,54 @@ export default function PracticeRail(p: Props) {
             </>
           ) : null}
           {p.loops ? <span>循环 <b>{p.loops}</b> 次</span> : null}
+        </div>
+      </section>
+
+      <section className="rail-sec">
+        <h2 className="rail-h">钢琴</h2>
+        <div className="rail-piano">
+          <label className="rail-piano-row">
+            <span>音色</span>
+            <select
+              className="rail-select"
+              value={p.timbre.id}
+              onChange={(e) => {
+                const next = TIMBRES.find((t) => t.id === e.target.value);
+                if (next) p.setTimbre(next);
+              }}
+              aria-label="钢琴音色"
+            >
+              {TIMBRES.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="rail-piano-row">
+            <span>音量</span>
+            <input
+              type="range"
+              min={0}
+              max={1}
+              step={0.01}
+              value={p.volume}
+              onChange={(e) => p.setVolume(Number(e.target.value))}
+              aria-label="钢琴音量"
+            />
+            <b>{Math.round(p.volume * 100)}</b>
+          </label>
+          <button
+            type="button"
+            className={`rail-switch${p.laneOpen ? ' on' : ''}`}
+            onClick={p.onLaneToggle}
+            aria-pressed={p.laneOpen}
+            title="下落音符轨道：关掉后钢琴上方不占高度"
+          >
+            <span className="rail-switch-dot" />
+            下落音符
+            <em>{p.laneOpen ? '开' : '关'}</em>
+          </button>
         </div>
       </section>
 

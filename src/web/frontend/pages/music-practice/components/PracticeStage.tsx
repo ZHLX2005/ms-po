@@ -8,7 +8,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { Group, Panel, Separator, useDefaultLayout, usePanelRef } from 'react-resizable-panels';
 import { Eye, EyeOff, Maximize2, PanelRight, Rows3 } from 'lucide-react';
 import InnerTop from '../../../components/inner-top';
-import PianoDock from '../../../components/piano/PianoDock';
+import PianoDock, { readLaneOpenPref } from '../../../components/piano/PianoDock';
 import { loadKeyboard } from '../../../components/piano/keyboard';
 import { DEFAULT_TIMBRE, synth, type Timbre } from '../../../components/piano/synth';
 import type { MarkMap } from '../../../components/piano';
@@ -47,6 +47,8 @@ export default function PracticeStage({ id, scores, loading }: { id: string; sco
   const [pressed, setPressed] = useState<Set<number>>(new Set());
   const [timbre, setTimbre] = useState<Timbre>(DEFAULT_TIMBRE);
   const [volume, setVolume] = useState(0.55);
+  // 下落音符开关：控件在右侧「钢琴」栏里，钢琴坞自身不再占一条工具条
+  const [laneOpen, setLaneOpen] = useState(readLaneOpenPref);
 
   // 音频边界：引擎只管「什么时候响」，怎么响（音色 / 高亮 / 松键）留在页面里
   const audioRef = useRef<EngineAudio>({
@@ -339,6 +341,15 @@ export default function PracticeStage({ id, scores, loading }: { id: string; sco
               onLoop={engine.setLoop}
               onAnchor={engine.setAnchor}
               onClearAB={engine.clearAB}
+              timbre={timbre}
+              setTimbre={setTimbre}
+              volume={volume}
+              setVolume={(v) => {
+                setVolume(v);
+                synth.setVolume(v);
+              }}
+              laneOpen={laneOpen}
+              onLaneToggle={() => setLaneOpen((v) => !v)}
             />
           </Panel>
         </Group>
@@ -359,6 +370,9 @@ export default function PracticeStage({ id, scores, loading }: { id: string; sco
         }}
         showKeys={false}
         lane
+        hideTools
+        laneOpen={laneOpen}
+        onLaneOpenChange={setLaneOpen}
       />
 
       {bar !== 'hidden' ? (

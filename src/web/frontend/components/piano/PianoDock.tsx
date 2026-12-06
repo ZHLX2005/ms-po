@@ -56,7 +56,8 @@ function readHeight(): number {
   return Math.min(maxHeight(), Math.max(DEFAULT_H, Math.round(window.innerHeight * 0.34)));
 }
 
-function readLaneOpen(): boolean {
+/** 下落音符轨道开关的持久化偏好（练习页把它搬到侧栏后也要读同一个键）。 */
+export function readLaneOpenPref(): boolean {
   if (typeof window === 'undefined') return true;
   try {
     return localStorage.getItem(LANE_OPEN_KEY) !== '0';
@@ -90,6 +91,11 @@ export type PianoDockProps = {
   showKeys?: boolean;
   /** 这个模块是否往轨道槽里 portal 内容（跟手练习的下落音符）。是才给「开关 + 比例拽线」。 */
   lane?: boolean;
+  /** 不渲染坞内的工具条（音色 / 音量 / 下落音符）——练习页把这些控件搬到了侧栏。 */
+  hideTools?: boolean;
+  /** 受控的下落音符开关；不传则用坞自己的状态。 */
+  laneOpen?: boolean;
+  onLaneOpenChange?: (open: boolean) => void;
 };
 
 export default function PianoDock({
@@ -104,10 +110,18 @@ export default function PianoDock({
   setVolume,
   showKeys = true,
   lane = false,
+  hideTools = false,
+  laneOpen: laneOpenProp,
+  onLaneOpenChange,
 }: PianoDockProps) {
   const [height, setHeight] = useState(readHeight);
   const [dragging, setDragging] = useState(false);
-  const [laneOpen, setLaneOpen] = useState(readLaneOpen);
+  const [laneOpenOwn, setLaneOpenOwn] = useState(readLaneOpenPref);
+  const laneOpen = laneOpenProp ?? laneOpenOwn;
+  const setLaneOpenValue = (v: boolean) => {
+    if (laneOpenProp === undefined) setLaneOpenOwn(v);
+    onLaneOpenChange?.(v);
+  };
   const [laneH, setLaneH] = useState(readLaneH);
   const [splitting, setSplitting] = useState(false);
   const drag = useRef({ y: 0, h: 0 });
@@ -237,6 +251,7 @@ export default function PianoDock({
         <span>拖动调整钢琴高度</span>
       </div>
 
+      {hideTools ? null : (
       <div className={`piano-tools${showKeys ? '' : ' piano-tools--right'}`}>
         {showKeys ? (
           <div className="pt-left">
@@ -259,7 +274,7 @@ export default function PianoDock({
               className={`pt-lane${laneShown ? ' on' : ''}`}
               aria-pressed={laneShown}
               title="下落音符轨道：关掉后钢琴上方不占高度"
-              onClick={() => setLaneOpen((v) => !v)}
+              onClick={() => setLaneOpenValue(!laneOpen)}
             >
               下落音符
             </button>
@@ -283,6 +298,7 @@ export default function PianoDock({
           </select>
         </div>
       </div>
+      )}
 
       {/* 模块可以往这个槽里 portal 一条「与琴键对齐」的轨道（跟手练习的下落音符）。
           空槽不占高度（CSS :empty），所以不用的模块完全零影响；
@@ -315,7 +331,7 @@ export default function PianoDock({
             title="关闭下落音符"
             aria-label="关闭下落音符"
             onPointerDown={(e) => e.stopPropagation()}
-            onClick={() => setLaneOpen(false)}
+            onClick={() => setLaneOpenValue(false)}
           >
             ✕
           </button>

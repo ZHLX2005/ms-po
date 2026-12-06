@@ -7,6 +7,12 @@
 - 条目按 Added / Changed / Deprecated / Removed / Fixed / Security 分组，没有的组不写
 - 只记对外可见的变更：CLI 命令行为、HTTP API、配置项、依赖与安全；内部重构不记
 
+## [Unreleased]
+
+### Changed
+
+- 练习页把「音色 / 音量 / 下落音符」从钢琴坞的工具条搬进右侧「钢琴」栏；钢琴坞不再保留一条只有右端控件的空白横条。
+
 ## [0.4.0] - 2026-12-06
 
 ### Added
