@@ -7,7 +7,7 @@ import { z } from 'zod';
 import { action } from '../../../runtime/action-decorator.js';
 import { ActionBase } from '../../../runtime/action-base.js';
 import { musicPracticeScoreExportXmlInput } from '../schemas.js';
-import { scoreToMusicXml } from '../musicxml.js';
+import { ensureTempoInXml, scoreToMusicXml } from '../musicxml.js';
 import { mergedScores, storedScores } from '../scores-store.js';
 
 export class ScoreExportXmlAction extends ActionBase {
@@ -28,7 +28,9 @@ export class ScoreExportXmlAction extends ActionBase {
       storedScores(state).find((s) => s.id === id) ?? mergedScores(state).find((s) => (s.id ?? s.title) === id);
     if (!score) throw new Error(`没有找到 ${id}（谱库里没有这一首）`);
     const original = typeof score.musicxml === 'string' && score.musicxml.trim() ? score.musicxml : null;
-    const xml = original ?? (await scoreToMusicXml(score));
+    // 原始 MusicXML 常常不带速度（识谱时没读到，♩= 是后来手工补进谱库的）：
+    // 原样吐回会把速度丢掉，所以在这里按谱库的 bpm 补一条速度标记。
+    const xml = ensureTempoInXml(original ?? (await scoreToMusicXml(score)), score.bpm);
     return {
       id: score.id ?? id,
       title: score.title,

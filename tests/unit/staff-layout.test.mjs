@@ -141,3 +141,40 @@ test('延音线：一条从 x1 到 x2 的二次曲线，方向由 dir 决定', (
   assert.ok(down.includes('Q 35 '));
   assert.notEqual(down, up);
 });
+
+test('谱面任意位置命中：x 换算成拍，行首 / 行尾空白也算数', () => {
+  const tl = buildTimeline(single); // 8 小节 × 4 拍，默认 4 小节一行
+  const layout = buildLayout(tl);
+  const sys = layout.systems[0];
+  const b0 = sys.boxes[0];
+  const b1 = sys.boxes[1];
+  const W = 1000;
+
+  // 小节盒正中 = 这一小节第 2 拍（4/4 的中间）
+  const mid = L.hitTestStaff(layout, b0.x + b0.w / 2, sys.top + 50);
+  assert.equal(mid.system, 0);
+  assert.equal(mid.measure, 0);
+  assert.ok(Math.abs(mid.beat - 2) < 1e-6, `mid beat=${mid.beat}`);
+
+  // 小节左沿（谱表内侧）= 小节开头
+  const start = L.hitTestStaff(layout, b0.x + 18, sys.top + 50);
+  assert.ok(Math.abs(start.beat - b0.start) < 1e-6);
+
+  // 小节交界：落在下一小节盒里 → 下一小节开头
+  const seam = L.hitTestStaff(layout, b1.x + 1, sys.top + 50);
+  assert.equal(seam.measure, 1);
+  assert.ok(Math.abs(seam.beat - b1.start) < 1e-6);
+
+  // 行首（谱号 / 调号区）与行尾空白：吸附到第一小节开头 / 最后一小节结尾
+  assert.deepEqual(L.hitTestStaff(layout, 2, sys.top + 50), { system: 0, measure: 0, beat: 0 });
+  const last = sys.boxes[sys.boxes.length - 1];
+  const tail = L.hitTestStaff(layout, W - 1, sys.top + 50);
+  assert.equal(tail.measure, last.index);
+  assert.ok(Math.abs(tail.beat - (last.start + last.beats)) < 1e-6);
+
+  // 纵向：点在两行之间取最近一行；点在整首谱上方 = 第一行
+  const second = layout.systems[1];
+  assert.equal(L.hitTestStaff(layout, b0.x + 10, second.top + 20).system, 1);
+  assert.equal(L.hitTestStaff(layout, b0.x + 10, 0).system, 0);
+  assert.equal(L.hitTestStaff(layout, b0.x + 10, layout.height + 80).system, layout.systems.length - 1);
+});

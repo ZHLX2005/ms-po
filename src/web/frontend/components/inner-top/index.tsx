@@ -22,9 +22,11 @@ type Props = {
   meta?: string[];
   /** 悬浮在标题上的补充内容（鼠标停在标题上才展开） */
   panel?: ReactNode;
+  /** 顶栏右侧的操作区（显示模式 / 面板开关 …）；不传就什么都不渲染 */
+  actions?: ReactNode;
 };
 
-export default function InnerTop({ backTo, backLabel, keysFrom, title, meta, panel }: Props) {
+export default function InnerTop({ backTo, backLabel, keysFrom, title, meta, panel, actions }: Props) {
   return (
     <div className="inner-top">
       <Link className="inner-back" to={backTo}>
@@ -50,6 +52,7 @@ export default function InnerTop({ backTo, backLabel, keysFrom, title, meta, pan
           ))}
         </span>
       ) : null}
+      {actions ? <div className="inner-actions">{actions}</div> : null}
       {keysFrom ? (
         <Link className="inner-gear" to="/music-keys" state={{ from: keysFrom }} title="键盘与钢琴设置" aria-label="键盘与钢琴设置">
           ⚙

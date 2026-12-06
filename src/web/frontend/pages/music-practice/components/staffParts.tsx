@@ -8,11 +8,10 @@ type NoteProps = {
   /** 在连梁组里：符干与符尾由 Beam 画 */
   beamed: boolean;
   stemDown: boolean;
-  onSeek: (eventIndex: number) => void;
 };
 
 /** 一个符头组：单音或和弦。 */
-export function NoteGlyph({ g, sysTop, on, beamed, stemDown, onSeek }: NoteProps) {
+export function NoteGlyph({ g, sysTop, on, beamed, stemDown }: NoteProps) {
   const { item, x, staff } = g;
   const pitches = item.pitches;
   const steps = pitches.map((p) => p.step);
@@ -29,12 +28,7 @@ export function NoteGlyph({ g, sysTop, on, beamed, stemDown, onSeek }: NoteProps
     <g
       className={`ps-note hand-${item.hand}${on ? ' on' : ''}`}
       data-staff={staff}
-      data-x={x}
-      onClick={() => onSeek(g.slot.e.index)}
-      role="button"
-      tabIndex={-1}
     >
-      <rect className="ps-hit" x={x - 14} y={yOfStep(sysTop, staff, top) - 20} width={28} height={(top - bottom) * 6 + 40} />
       {pitches.map((p, i) => {
         const y = yOfStep(sysTop, staff, p.step);
         return (

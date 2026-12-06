@@ -2,6 +2,8 @@
 // 「当前在哪一页」不存这里（那是路由的事），这里只存「这首练到哪了」。
 export type LoopMode = 'off' | 'phrase' | 'ab';
 export type FollowMode = 'listen' | 'follow';
+/** 谱面显示模式：整谱（缩进一屏）/ 单行（放大当前行）。 */
+export type StaffView = 'fit' | 'line';
 
 export type PracticePrefs = {
   /** 绝对拍位置 */
@@ -12,8 +14,12 @@ export type PracticePrefs = {
   /** 自定义循环区间（拍） */
   loopA: number;
   loopB: number;
+  /** A/B 设到哪一步（只设一个点时不再伪造区间） */
+  loopMark?: 'none' | 'a' | 'b' | 'both';
   mode: FollowMode;
   metronome: boolean;
+  /** 谱面显示模式 */
+  view: StaffView;
 };
 
 const KEY = 'ms-po.practice.v1';
@@ -24,8 +30,10 @@ export const DEFAULT_PREFS: PracticePrefs = {
   loop: 'off',
   loopA: 0,
   loopB: 0,
+  loopMark: 'none',
   mode: 'listen',
   metronome: false,
+  view: 'fit',
 };
 
 type Store = Record<string, Partial<PracticePrefs>>;
@@ -46,7 +54,11 @@ export function loadPrefs(id: string, totalBeats: number): PracticePrefs {
   p.rate = clamp(p.rate, 0.5, 1.5);
   p.loopA = clamp(p.loopA, 0, Math.max(0, totalBeats));
   p.loopB = clamp(p.loopB, 0, Math.max(0, totalBeats));
-  if (p.loopB <= p.loopA) p.loop = p.loop === 'ab' ? 'off' : p.loop;
+  if (p.view !== 'fit' && p.view !== 'line') p.view = 'fit';
+  // 旧存档没有 loopMark：有跨度就当两点齐全，否则视为没设过
+  if (!p.loopMark) p.loopMark = p.loopB - p.loopA > 1e-6 ? 'both' : 'none';
+  if (p.loopB <= p.loopA && p.loopMark === 'both') p.loopMark = 'none';
+  if (p.loop === 'ab' && p.loopMark !== 'both') p.loop = 'off';
   return p;
 }
 

@@ -9,3 +9,6 @@ dist/
 
 # 面板静态产物目录（若由钩子实时产出则不入库）
 src/web/frontend/public/
+
+# 本地临时工具/浏览器验证隔离目录（tool-isolation）
+.tool/

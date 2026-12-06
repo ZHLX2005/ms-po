@@ -7,21 +7,35 @@
 - 条目按 Added / Changed / Deprecated / Removed / Fixed / Security 分组，没有的组不写
 - 只记对外可见的变更：CLI 命令行为、HTTP API、配置项、依赖与安全；内部重构不记
 
-## [Unreleased]
+## [0.4.0] - 2026-12-06
 
 ### Added
 
-- 初始骨架：TypeScript 版骨架，自带编译期类型安全系统（由 nx-nx 的 `server-cli-web` 模板生成）。
-- 前端真实路由树：`src/web/frontend/views/<名>/route.ts` 一页一目录，由 `import.meta.glob` 自动发现；加页面不需要改任何全局文件。
-- 可插拔布局壳：`app/shells/` 下每个壳是一个文件，`app/layouts.ts` 加一行即可；出厂带顶栏壳与左侧栏壳，页面 `route.ts` 用 `layout` 字段选择。特殊版式不再需要重写面板。
-- 页面级错误边界与加载态：页面崩溃只影响内容区，导航仍可用。
-- 路由参数（`/board/:id`）与「不写 `nav` 就不进导航」的详情页约定。
+- 练习页的**悬浮控制条**：图标化的播放 / 逐音 / 示范·跟手 / 循环 / 速度 / 节拍器 / 显示模式；
+  可拖到任意位置、双击复位，闲置自动收成小胶囊（键盘焦点在条内时不收），`T` 可整条隐藏。
+- 谱面**任意位置点击跳转**：不再只能点音符——点空白、行首、行尾都能换算成拍位置，按住拖动可连续 scrub。
+- 两种谱面显示模式（整谱 / 单行，`O` 切换）；整谱模式在谱子太长时按宽度铺满并纵向滚动，不再缩成看不清。
+- 右侧「现场」面板：当前位置与当前/下一音、分句列表、循环状态与 A/B 落点、谱面档案。
+- 引入 [`react-resizable-panels`](https://github.com/bvaughn/react-resizable-panels)（MIT）做可拖动分区，
+  左右栏宽度由它记忆；钢琴坞高度沿用原来的本地记忆。
+- 跟手模式也有节拍器了；循环回卷会计次并在面板上显示。
+- MusicXML 导出补全保真：延音线（跨小节 / tie 链）、附点、重音、指法、歌词、大谱表 `<backup>`。
 
 ### Changed
 
-- 页面不再登记在后端：删除 `core/views.ts`、`web/frontend/registry.ts` 与三方对账测试；页面清单的唯一来源是 `views/*/route.ts`。
-- `GET /api/settings` 不再返回 `views`；`setting` 只保存「怎么摆」（分组 / 隐藏 / 顺序），不再校验页面 id 是否存在。
-- `src/modules/` 变为纯 Node 侧（不再含 `view.tsx` / `navManager.tsx`），前端页面整体迁到 `src/web/frontend/views/`。
-- eslint 分层规则改为**目录级**（`src/web/**` 禁 `node:*`、禁值导入 Node 侧），新增页面/模块不再需要改 lint 配置；模块互不依赖改由 `tests/unit/layering.test.mjs` 解析真实路径判定。
-- `runtime/types/client.ts`：`kv` / `json` 类型 flag 的入参不再只收字符串，typed client 因此可以完整覆盖 `setting.set`。
-- 当前视图不再存 store / localStorage，改由 URL 决定。
+- 练习页从「卡片堆叠」改为**整屏分区**：谱面直接铺在纸面上，右侧信息栏靠一条可拖动的 1px 分隔线分开；
+  控制条不再占一行高度。
+- 循环逻辑重写：A、B 两个落点不分先后、吸到最近的音符、最少隔一拍、只设一个点不会伪造区间；
+  示范与跟手共用同一套回卷（`loop.ts` 纯函数，单测覆盖）。
+- MusicXML 导入认 `note.tie` 对象 / `ties` 数组 / notations 里的 `tied` 三种写法。
+
+### Fixed
+
+- **本句循环在非最后一句永远不生效**：旧实现用推进后的位置反查分句，跨过句尾时已经切到下一句。
+- 跟手模式完全忽略循环的问题。
+- A–B 区间结尾的小节号显示成下一小节（边界容差互相抵消导致的 off-by-one）。
+- A/B 两个落点落在同一个音上时不再构造 0.25 拍的空循环，改为保持单点并提示挪开。
+- MusicXML 延音线导入全丢（musicxml-io 把 `<tie>` 放在 `note.tie` 对象里，旧代码读的是数组）。
+- MusicXML 大谱表导出缺 `<backup>`：低音声部被排到高音之后，小节时值翻倍。
+- MusicXML 导出附点只写 `<type>` 不写 `<dot/>`、且重音 / 指法 / 歌词完全没写。
+- 原始 MusicXML 没有速度标记时，导出会丢 ♩=；现在按谱库 bpm 补一条 metronome 方向。

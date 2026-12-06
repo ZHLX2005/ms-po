@@ -355,6 +355,28 @@ export function eventIndexAt(tl: PracticeTimeline, beat: number): number {
   return events.length - 1;
 }
 
+/** 从某个拍位置往后（含）的第一个事件；末尾返回 events.length。循环回卷时用它定位起点。 */
+export function firstEventAtOrAfter(tl: PracticeTimeline, beat: number): number {
+  const { events } = tl;
+  for (let i = 0; i < events.length; i++) if (events[i]!.beat >= beat - 1e-6) return i;
+  return events.length;
+}
+
+/** 离某个拍位置最近的事件起点——设 A/B 时把落点吸到音符上，循环才不会从空隙中间开始。 */
+export function nearestEventBeat(tl: PracticeTimeline, beat: number): number {
+  if (!tl.events.length) return Math.max(0, beat);
+  let best = tl.events[0]!.beat;
+  let bestD = Math.abs(best - beat);
+  for (const e of tl.events) {
+    const d = Math.abs(e.beat - beat);
+    if (d < bestD) {
+      bestD = d;
+      best = e.beat;
+    }
+  }
+  return best;
+}
+
 export function measureIndexAt(tl: PracticeTimeline, beat: number): number {
   const { measures } = tl;
   for (let i = measures.length - 1; i >= 0; i--) if (beat >= measures[i]!.start - 1e-6) return i;
@@ -365,6 +387,21 @@ export function phraseIndexAt(tl: PracticeTimeline, beat: number): number {
   const { phrases } = tl;
   for (let i = phrases.length - 1; i >= 0; i--) if (beat >= phrases[i]!.start - 1e-6) return i;
   return 0;
+}
+
+/**
+ * 一个拍区间的「第几小节」读数：起止落在同一小节时只写一个「第 N 小节」，
+ * 跨小节才写「第 N–M 小节」。B 落在下一小节的开头 = 上一个 8 小节的末尾，
+ * 所以 end 用 measureIndexAt(b)（0 基索引正好等于末小节的 1 基序号）。
+ */
+export function measureRangeLabel(tl: PracticeTimeline, a: number, b: number): string {
+  const from = measureIndexAt(tl, a) + 1;
+  // b 正好落在小节线上：它是「下一小节的开头」，末小节是它的前一小节；
+  // b 落在小节内部：末小节就是 b 所在的那一小节。
+  const bi = measureIndexAt(tl, b);
+  const start = tl.measures[bi]?.start ?? 0;
+  const to = Math.abs(b - start) < 1e-6 ? bi : bi + 1;
+  return from >= to ? `第 ${from} 小节` : `第 ${from}–${to} 小节`;
 }
 
 /** 位置读数：第几小节 / 第几拍 / 第几句 / 第几个音。 */

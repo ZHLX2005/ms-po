@@ -61,7 +61,7 @@ const LOCAL_RULES = { rules: { ...FILE_SIZE.rules } };
 
 export default tseslint.config(
   {
-    ignores: ['dist/**', 'node_modules/**', 'coverage/**', 'src/web/frontend/public/**'],
+    ignores: ['dist/**', 'node_modules/**', 'coverage/**', 'src/web/frontend/public/**', '.tool/**'],
   },
 
   // TS / TSX：typescript-eslint 推荐规则集

@@ -55,6 +55,9 @@
 .inner-meta { display: inline-flex; flex-wrap: wrap; gap: 0 2px; font-size: 11px; color: var(--mp-dim); }
 .inner-meta span { white-space: nowrap; }
 .inner-meta i { font-style: normal; opacity: 0.45; margin: 0 6px; }
+/* 顶栏右侧有操作区时，auto margin 只由操作区拿走，⚙ 紧跟在它后面 */
+.inner-actions + .inner-gear { margin-left: 4px; }
+
 /* 标题上的悬浮层：鼠标停在标题上（或键盘聚焦）才展开，平时不占版面 */
 .inner-panel {
   position: absolute; top: calc(100% + 7px); left: 0; z-index: 40;

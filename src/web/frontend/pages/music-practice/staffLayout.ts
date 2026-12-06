@@ -111,6 +111,42 @@ export function cursorX(layout: Layout, tl: PracticeTimeline, pos: number): { sy
   return null;
 }
 
+/** 谱面上点到的位置（SVG 坐标）：属于第几行 / 第几小节 / 第几拍。 */
+export type StaffHit = { system: number; measure: number; beat: number };
+
+/**
+ * 谱面任意位置命中：点击谱子上任何一处（音符、空隙、行尾空白）都能换算成拍位置。
+ *
+ * 横向按小节盒换算，**不吸附到符头**——用户要的是「点哪跳哪」，
+ * 吸附到最近的音反而会让点在两个音之间时跳到意料之外的位置。
+ * 纵向先找点中的那一行；点在整首谱的上下留白里就取最近的一行，
+ * 这样在行间距 / 行末空白处点一下也不会没反应。
+ */
+export function hitTestStaff(layout: Layout, x: number, y: number): StaffHit | null {
+  const { systems } = layout;
+  if (!systems.length) return null;
+  let sys = systems.find((s) => y >= s.top && y < s.top + layout.sysH);
+  if (!sys) sys = y < systems[0]!.top ? systems[0]! : systems[systems.length - 1]!;
+  return hitTestSystem(sys, x);
+}
+
+/** 单行模式只画了一行：不必再按 y 找行，直接把 x 换算到这一行里的拍位置。 */
+export function hitTestSystem(sys: SystemBox, x: number): StaffHit {
+  const boxes = sys.boxes;
+  if (!boxes.length) return { system: sys.index, measure: 0, beat: 0 };
+
+  const first = boxes[0]!;
+  const last = boxes[boxes.length - 1]!;
+  // 行首（谱号 / 调号区）与行尾空白：算作第一小节开头 / 最后一小节结尾
+  if (x <= first.x) return { system: sys.index, measure: first.index, beat: first.start };
+  if (x >= last.x + last.w) return { system: sys.index, measure: last.index, beat: last.start + last.beats };
+
+  const box = boxes.find((b) => x >= b.x && x < b.x + b.w) ?? last;
+  const inner = Math.max(1e-6, box.w - INSET * 2);
+  const t = Math.min(1, Math.max(0, (x - box.x - INSET) / inner));
+  return { system: sys.index, measure: box.index, beat: box.start + t * box.beats };
+}
+
 /** 某个谱号画在第几行（0 = 上行，1 = 下行）。单谱表时永远在 0。 */
 export function staffOfClef(tl: PracticeTimeline, clef: Clef): number {
   if (tl.clef !== 'grand') return 0;
