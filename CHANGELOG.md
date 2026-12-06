@@ -7,7 +7,7 @@
 - 条目按 Added / Changed / Deprecated / Removed / Fixed / Security 分组，没有的组不写
 - 只记对外可见的变更：CLI 命令行为、HTTP API、配置项、依赖与安全；内部重构不记
 
-## [Unreleased]
+## [0.4.1] - 2026-12-06
 
 ### Changed
 
