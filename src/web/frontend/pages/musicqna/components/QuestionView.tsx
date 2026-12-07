@@ -13,6 +13,7 @@ import WaveStage from './stage/WaveStage';
 import StaffStage from './stage/StaffStage';
 import StaffMap from './stage/StaffMap';
 import StaffDrill from './stage/StaffDrill';
+import KeySigStage from './stage/KeySigStage';
 
 function marksOfStep(step: DemoStep): PianoMarks {
   const marks: PianoMarks = {};
@@ -62,6 +63,8 @@ export default function QuestionView({ question, api }: { question: QuestionSpec
   const q = question;
   const hasSteps = q.steps.length > 0;
   const isDrill = q.visual === 'staffDrill' && !!q.drill;
+  /** 调号地图自带一套「点哪个调就点亮哪些键」的交互，钢琴批注交给它，页面不再覆盖。 */
+  const ownsPiano = q.visual === 'keySig';
   const currentStep = q.steps[current];
 
   useEffect(() => {
@@ -69,8 +72,8 @@ export default function QuestionView({ question, api }: { question: QuestionSpec
     setCurrent(-1);
     setFeedback(null);
     apiRef.current.setKeyHandler(null);
-    if (isDrill) {
-      apiRef.current.setMarks({});
+    if (isDrill || ownsPiano) {
+      if (isDrill) apiRef.current.setMarks({});
       return undefined;
     }
     apiRef.current.setMarks(overviewMarks(q));
@@ -82,7 +85,7 @@ export default function QuestionView({ question, api }: { question: QuestionSpec
       return () => window.clearTimeout(timer);
     }
     return undefined;
-  }, [q, auto, isDrill]);
+  }, [q, auto, isDrill, ownsPiano]);
 
   useEffect(() => {
     if (!playing) return;
@@ -184,6 +187,7 @@ export default function QuestionView({ question, api }: { question: QuestionSpec
       {q.visual === 'explain' && hasSteps && <TimbreBars timbreId={currentStep?.timbreId} midi={currentStep?.notes[0]?.midi ?? 60} />}
       {q.visual === 'wave' && hasSteps && <WaveStage timbreId={currentStep?.timbreId} midi={currentStep?.notes[0]?.midi ?? 60} />}
       {q.visual === 'staff' && <StaffStage question={q} current={current} onPick={pickFromStage} />}
+      {q.visual === 'keySig' && <KeySigStage api={api} />}
       {q.visual === 'staffMap' && <StaffMap onPick={pickFromStage} activeMidi={currentStep?.notes[0]?.midi ?? null} />}
       {isDrill && <StaffDrill spec={q.drill!} api={api} />}
 

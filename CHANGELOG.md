@@ -7,6 +7,20 @@
 - 条目按 Added / Changed / Deprecated / Removed / Fixed / Security 分组，没有的组不写
 - 只记对外可见的变更：CLI 命令行为、HTTP API、配置项、依赖与安全；内部重构不记
 
+## [0.5.0] - 2026-12-07
+
+### Added
+
+- 问题库新增「调号总览」：`#/musicqna/key-signature-atlas` 把 15 个调号按五度圈排成一条可点的线
+  （7 降 → C → 7 升），点任一调同屏更新谱面调号、七个音级的音名 / 唱名对照、钢琴上点亮的七个键，
+  并给出「升号看最后一个 + 半音、降号看倒数第二个」的识别结论；可逐级听、听整条音阶、听主和弦。
+- 新舞台 `visual: 'keySig'`（不含 `steps`，由舞台自己持有选中调与钢琴批注）；
+  调号数据与拼写 / 识别逻辑抽在 `components/theory/keytable.ts` 纯函数里。
+
+### Changed
+
+- `#/musicqna` 题库由 39 题增至 40 题。
+
 ## [0.4.1] - 2026-12-06
 
 ### Changed

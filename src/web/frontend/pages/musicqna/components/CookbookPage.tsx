@@ -152,7 +152,7 @@ export default function CookbookPage({ api }: { api: StageApi }) {
         </p>
         <pre className="cb-code"><code>{SNIPPET}</code></pre>
         <ul className="cb-list">
-          <li><code>visual</code> 可选 <code>roll / compare / grid / explain / wave / staff / staffMap / staffDrill</code>。</li>
+          <li><code>visual</code> 可选 <code>roll / compare / grid / explain / wave / staff / staffMap / staffDrill / keySig</code>；<code>keySig</code> 是调号地图（15 个调号 + 七个音级 + 钢琴批注），不需要 <code>steps</code>。</li>
           <li>谱面题加 <code>staff: {'{ clef: \'treble\' | \'bass\' | \'grand\' }'}</code>；随机听写加 <code>drill</code>。</li>
           <li>等音写法用 <code>staffStep</code> 指定线间位置，<code>accidental</code> 指定 ♯ / ♭。</li>
           <li>所有答案最终都投影到钢琴：<code>notes[].midi</code> 是唯一必填的音高。</li>

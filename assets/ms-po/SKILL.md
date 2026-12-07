@@ -40,7 +40,7 @@ node bin/po.mjs skill install --all   # 一次装全部 skill（与 name / --gro
 页面按**垂直分层**组织：「切换条目的列表页」与「主要体验的内层页」是两个不同的全屏页，
 内层页上不再有侧栏，也没有模块切换条。
 
-- `#/musicqna`：问题库，一屏看全 39 题（搜索 + 标签过滤 + Cookbook 入口）。
+- `#/musicqna`：问题库，一屏看全 40 题（搜索 + 标签过滤 + Cookbook 入口）。
 - `#/musicqna/<slug>`：一题一页，例如 `#/musicqna/c-major-triad`、`#/musicqna/waveform-shapes`。
 - `#/musicqna/cookbook`：一页纸速查（键盘、五线谱、加题、CLI、排查），音名可直接点响。
 - `#/music-practice`：曲目库，一屏看全所有练习谱（内置 3 首 + 已落盘的），点卡片进入。
@@ -65,7 +65,9 @@ node bin/po.mjs skill install --all   # 一次装全部 skill（与 name / --gro
 ## 舞台与钢琴
 
 - 问题数据里的 `visual` 选择图解：`roll`（卷帘）、`compare`（A/B 对比）、
-  `grid`（节奏格）、`explain`（谐波频谱）、`wave`（波形 + ADSR 包络）、`staff`（谱号）。
+  `grid`（节奏格）、`explain`（谐波频谱）、`wave`（波形 + ADSR 包络）、`staff`（谱号）、
+  `staffMap`（线间 ↔ 琴键映射）、`staffDrill`（随机听写）、`keySig`（调号地图：15 个调号
+  按五度圈排开，点一个就同时换谱面调号、七个音级与钢琴批注，音名 / 唱名对照在表里）。
 - 所有图解只是辅助；答案始终通过 `StageApi.setMarks` 投影到底部 88 键钢琴。
 - 底部钢琴可拖拽高度（190px–56vh），高度存 `localStorage` 的 `ms-po.pianoHeight.v1`。
 - 钢琴上方的「下落音符」轨道槽（只有练习页用）：工具条「下落音符」开关可整条关掉，

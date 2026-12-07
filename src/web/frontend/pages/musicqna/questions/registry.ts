@@ -5,6 +5,7 @@ import { chordQuestions } from './chords';
 import { compareQuestions } from './compare';
 import { intervalQuestions } from './intervals';
 import { keyQuestions } from './keys';
+import { keySignatureQuestions } from './key-signature';
 import { quizQuestions } from './quiz';
 import { rhythmQuestions } from './rhythm';
 import { scaleQuestions } from './scales';
@@ -18,6 +19,7 @@ export const QUESTIONS: QuestionSpec[] = [
   ...intervalQuestions,
   ...rhythmQuestions,
   ...keyQuestions,
+  ...keySignatureQuestions,
   ...staffQuestions,
   ...staffReadingQuestions,
   ...timbreQuestions,

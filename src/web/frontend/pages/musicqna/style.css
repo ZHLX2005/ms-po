@@ -281,3 +281,65 @@
 @media (prefers-reduced-motion: reduce) {
   .q-view, .quiz-box, .q-step-dot.on, .drill-feedback { animation: none !important; }
 }
+
+/* ---------- 调号地图：15 个调号排成五度圈 + 七个音级 ---------- */
+.ks-wrap { margin: 16px 0 4px; display: flex; flex-direction: column; gap: 10px; }
+.ks-strip { border: 1px solid var(--mp-line); border-radius: 12px; background: var(--mp-panel); padding: 7px 8px 8px; }
+.ks-axis { display: flex; justify-content: space-between; gap: 10px; padding: 0 4px 5px; font-size: 9px; letter-spacing: .1em; color: var(--mp-faint); }
+.ks-keys { display: flex; flex-wrap: wrap; gap: 2px; }
+.ks-key {
+  flex: 1 1 0; min-width: 58px; display: flex; flex-direction: column; align-items: center; gap: 1px;
+  padding: 6px 2px 5px; border: 1px solid transparent; border-radius: 8px; background: transparent;
+  cursor: pointer; font: inherit; transition: background .15s, border-color .15s;
+}
+.ks-key b { font-size: 14px; font-weight: 700; color: var(--mp-text); letter-spacing: -0.01em; white-space: nowrap; }
+.ks-key em { font-style: normal; font-size: 8.5px; color: var(--mp-amber); letter-spacing: .06em; }
+.ks-key i { font-style: normal; font-size: 8px; color: var(--mp-faint); }
+.ks-key:hover { background: var(--mp-panel-2); border-color: var(--mp-line); }
+.ks-key.none { background: rgba(30, 34, 39, .035); }
+.ks-key.on { background: var(--mp-amber-soft); border-color: var(--mp-amber-line); }
+.ks-key.on b { color: var(--mp-amber); }
+
+.ks-main { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: 12px; align-items: stretch; }
+.ks-staff { border: 1px solid var(--mp-line); border-radius: 10px; background: var(--mp-panel); padding: 6px 12px 8px; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+.ks-staff .staff-svg { height: auto; min-height: 150px; max-height: 176px; margin: 0; }
+.ks-caption { margin: 4px 0 0; display: flex; flex-wrap: wrap; gap: 3px 10px; align-items: baseline; }
+.ks-caption b { font-size: 12px; color: var(--mp-text); }
+.ks-caption span { font-size: 10px; color: var(--mp-dim); }
+.ks-caption span b { font-size: 10.5px; color: var(--mp-amber); }
+
+.ks-detail { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.ks-rule { display: flex; flex-direction: column; gap: 2px; }
+.ks-rule p { margin: 0; font-size: 10px; line-height: 1.55; color: var(--mp-faint); }
+.ks-rule p b { display: inline-block; min-width: 28px; margin-right: 6px; font-size: 9px; letter-spacing: .1em; color: var(--mp-faint); }
+.ks-rule p.on { color: var(--mp-text); }
+.ks-rule p.on b { color: var(--mp-amber); }
+.ks-recog { margin: 0; padding: 6px 10px; border-left: 2px solid var(--mp-amber-line); background: var(--mp-panel-2); border-radius: 0 8px 8px 0; }
+.ks-recog b { display: block; font-size: 12px; color: var(--mp-text); }
+.ks-recog span { display: block; margin-top: 2px; font-size: 10px; line-height: 1.6; color: var(--mp-dim); }
+
+.ks-degrees { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.ks-degree {
+  display: flex; flex-direction: column; align-items: center; gap: 0;
+  padding: 5px 1px 4px; border: 1px solid var(--mp-line); border-radius: 8px; background: var(--mp-panel);
+  cursor: pointer; font: inherit; transition: border-color .15s, background .15s, box-shadow .15s;
+}
+.ks-degree b { font-size: 10.5px; font-weight: 650; color: var(--mp-text); }
+.ks-degree span { font-size: 11.5px; color: var(--mp-dim); font-variant-numeric: tabular-nums; }
+.ks-degree i { font-style: normal; font-size: 8px; color: var(--mp-faint); }
+.ks-degree:hover { border-color: var(--mp-line-2); }
+.ks-degree.root { border-color: var(--mp-amber-line); background: var(--mp-amber-soft); }
+.ks-degree.root b { color: var(--mp-amber); }
+.ks-degree.on { border-color: var(--mp-amber); box-shadow: inset 0 0 0 1px var(--mp-amber-line); background: var(--mp-amber-soft); }
+
+.ks-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: auto; }
+.ks-hint { font-size: 9.5px; color: var(--mp-faint); }
+
+@media (max-width: 980px) {
+  .ks-main { grid-template-columns: 1fr; }
+  .ks-key { min-width: 52px; }
+}
+
+/* 这一题不需要步骤条，段落间距收一点，整张表尽量一屏看完 */
+.ks-wrap { margin-top: 10px; }
+.ks-wrap + .q-facts { margin-top: 14px; }

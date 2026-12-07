@@ -21,7 +21,7 @@ export type {
 } from '../../components/theory/types';
 
 export type QTag = '音阶' | '和弦' | '音程' | '节奏' | '调性' | '音色' | '对比' | '验证' | '基础' | '五线谱';
-export type QVisual = 'roll' | 'compare' | 'grid' | 'explain' | 'wave' | 'staff' | 'staffMap' | 'staffDrill';
+export type QVisual = 'roll' | 'compare' | 'grid' | 'explain' | 'wave' | 'staff' | 'staffMap' | 'staffDrill' | 'keySig';
 export type Side = 'A' | 'B';
 
 export type DemoNote = {

@@ -61,7 +61,7 @@ npm test                # lint + typecheck + build + smoke + unit
 新增一个问题只需要在 `questions/<子目录>.ts` 写一份 `QuestionSpec` 并在
 `registry.ts` 登记，路由与 filter 会自动带上它，不需要新页面文件。
 
-当前 39 题分布：
+当前 40 题分布：
 
 | 子目录 | 概念 |
 | --- | --- |
@@ -70,6 +70,7 @@ npm test                # lint + typecheck + build + smoke + unit
 | `intervals.ts` | 纯五 vs 纯八、13 音程全览、A4 频率、泛音列 |
 | `rhythm.ts` | 切分、3/4 拍 |
 | `keys.ts` | G 大调调号、关系小调、五度圈、中央 C 与谱号 |
+| `key-signature.ts` | 调号总览：15 个调号的完整表、音名 vs 唱名、从调号反推主音 |
 | `staff.ts` | 五线谱线间、加线、大谱表、等音写法、音符时值、谱面验证与随机听写 |
 | `staff-reading.ts` | 谱号命名、调号、拍号、附点、休止符 |
 | `timbre.ts` | 同音高不同音色、波形配方、ADSR 包络 |
@@ -99,7 +100,7 @@ npm test                # lint + typecheck + build + smoke + unit
 
 练习谱 JSON 格式与 `score list / save / delete` 用法见 `assets/ms-po/SKILL.md`。
 
-## 八种舞台渲染
+## 九种舞台渲染
 
 问题数据里的 `visual` 决定钢琴上方显示哪种图解，钢琴本身不变：
 
@@ -114,6 +115,9 @@ npm test                # lint + typecheck + build + smoke + unit
   不用瞄准小圆点，右侧列表同步高亮并报出 MIDI。
 - `staffDrill`：随机谱面听写；只给谱面不给音名，点琴作答，连对计数、正确率、
   提示与换题，一轮结束给成绩。出题池只取落在谱表加线范围内的音。
+- `keySig`：调号地图。15 个调号按五度圈排成一条线（7 降 → C → 7 升），点哪个调，
+  谱面的调号、七个音级的音名 / 唱名、钢琴上点亮的七个键和「怎么认出主音」的规则一起换；
+  可以逐级听、整条音阶听、听主和弦。数据在 `components/theory/keytable.ts`（纯函数，可单测）。
 
 声音全部由 `components/piano/synth.ts` 用零依赖 Web Audio 合成：谐波加法 + ADSR，
 不下载任何音频采样。音色切换、音量、`tick` 都由底部钢琴坞统一管理。
@@ -181,7 +185,7 @@ src/web/frontend/components/
 src/web/frontend/assets/music-stage.css  两个模块共用的版式（列表页 / 内层页 / 钢琴坞）
 src/web/frontend/pages/musicqna/
   index.tsx                            薄路由：问题库 ↔ 单题页 ↔ cookbook
-  questions/                           QuestionSpec 注册表与 39 题
+  questions/                           QuestionSpec 注册表与 40 题
   components/                          QuestionIndex / QuestionStage / QuestionView / CookbookPage / stage/*
 src/web/frontend/pages/music-practice/
   index.tsx                            薄路由：曲目库 ↔ 单曲目练习页
