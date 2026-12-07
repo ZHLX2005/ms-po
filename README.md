@@ -42,6 +42,19 @@ npm run dev
 npm test                # lint + typecheck + build + smoke + unit
 ```
 
+浏览器回归（可选，真实 Chrome + CDP；验证头部行数、文档表、场景批注、移动端等）：
+
+```bash
+# 1. 起服务
+npx ms-po serve --no-open
+# 2. 另开一个 headless Chrome（端口可换）
+chrome --headless=new --remote-debugging-port=9333 --user-data-dir=/tmp/ms-po-cdp about:blank
+# 3. 跑断言
+CDP_PORT=9333 npm run test:browser
+```
+
+这个脚本需要 Node 20+（全局 `WebSocket`），不放进 `npm test`；应用本体仍是 Node 18+。
+
 ## 两个模块：知识问答 / 跟手练习
 
 页面按**垂直分层**组织：「切换条目的列表页」与「主要体验的内层页」是两个不同的全屏页，
@@ -52,25 +65,29 @@ npm test                # lint + typecheck + build + smoke + unit
 
 - `#/musicqna`：问题库，一屏看全所有题（搜索 + 标签过滤 + Cookbook 入口）。
 - `#/musicqna/<slug>`：直接打开某个概念，可收藏、可分享、可后退；未知 slug 回到问题库。
-- `#/musicqna/cookbook`：一页纸速查（键盘、五线谱、加题、CLI、排查），音名可直接点响。
+- `#/musicqna/cookbook`：**文档站式**速查手册（键盘、五线谱、调号、场景、加题、CLI、排查）：
+  左侧多级目录树、中间 Markdown 正文（开源库 `marked` 渲染）、右侧本页目录，支持搜索与
+  `?doc=` 深链；音名可直接点响。没有引入 VitePress / Docusaurus 这类整站框架——它们会与
+  本项目的 HashRouter、底部钢琴坞冲突；目录 / 搜索 / 锚点是数据驱动的轻外壳，文档本身只加数据。
 - 键盘绑定与钢琴设置沉在更内层的 `#/music-keys`（右上角 ⚙ 进入；旧的 `#/musicqna/settings` 会跳过来）。
 
 问题库页支持关键词搜索与标签 filter（音阶 / 和弦 / 音程 / 节奏 / 调性 / 音色 /
-对比 / 基础 / 五线谱 / 验证）。每道题的数据只描述「步骤 + 标记 + 文案」，页面共用同一套播放引擎：
+对比 / 基础 / 五线谱 / 验证 / 场景）。每道题的数据只描述「步骤 + 标记 + 文案」，页面共用同一套播放引擎：
 自动逐步 `setMarks` + `playNote`，可暂停、重播、跳步；验证题把钢琴点击接管为作答。
 新增一个问题只需要在 `questions/<子目录>.ts` 写一份 `QuestionSpec` 并在
 `registry.ts` 登记，路由与 filter 会自动带上它，不需要新页面文件。
 
-当前 40 题分布：
+当前 43 题分布（2 道**场景题** + 41 道单题）：
 
 | 子目录 | 概念 |
 | --- | --- |
+| `scenarios.ts` | 场景组合：调号 × 五线谱 × 钢琴；和弦 × 音程 × 钢琴 |
 | `scales.ts` | C 大调、大小调对比、多利亚调式 |
 | `chords.ts` | 大三和弦结构、转位、ii–V–I、大小三和弦对比 |
 | `intervals.ts` | 纯五 vs 纯八、13 音程全览、A4 频率、泛音列 |
 | `rhythm.ts` | 切分、3/4 拍 |
 | `keys.ts` | G 大调调号、关系小调、五度圈、中央 C 与谱号 |
-| `key-signature.ts` | 调号总览：15 个调号的完整表、音名 vs 唱名、从调号反推主音 |
+| `key-signature.ts` | 调号总览：15 个调号的完整表、音名 vs 唱名、从调号反推主音、调号如何落到每个 B / E / A |
 | `staff.ts` | 五线谱线间、加线、大谱表、等音写法、音符时值、谱面验证与随机听写 |
 | `staff-reading.ts` | 谱号命名、调号、拍号、附点、休止符 |
 | `timbre.ts` | 同音高不同音色、波形配方、ADSR 包络 |
@@ -100,7 +117,7 @@ npm test                # lint + typecheck + build + smoke + unit
 
 练习谱 JSON 格式与 `score list / save / delete` 用法见 `assets/ms-po/SKILL.md`。
 
-## 九种舞台渲染
+## 十种舞台渲染
 
 问题数据里的 `visual` 决定钢琴上方显示哪种图解，钢琴本身不变：
 
@@ -118,6 +135,10 @@ npm test                # lint + typecheck + build + smoke + unit
 - `keySig`：调号地图。15 个调号按五度圈排成一条线（7 降 → C → 7 升），点哪个调，
   谱面的调号、七个音级的音名 / 唱名、钢琴上点亮的七个键和「怎么认出主音」的规则一起换；
   可以逐级听、整条音阶听、听主和弦。数据在 `components/theory/keytable.ts`（纯函数，可单测）。
+- `scenario`：组合式场景。一份 `scenario.blocks` 按顺序挂载内置块（`prose` / `keySig` /
+  `clef` / `staffRead` / `keyQuiz` / `roll` / `compare` / `links`），把一组相关知识点串成一页；
+  `roll` / `compare` 直接引用现成单题的舞台（写 `slug`），不复制数据。列表页会把场景单独置顶
+  成一张宽卡，被它吸收的单题（`scenarioOf`）收进「场景内单题」折叠区，深链全部保留。
 
 声音全部由 `components/piano/synth.ts` 用零依赖 Web Audio 合成：谐波加法 + ADSR，
 不下载任何音频采样。音色切换、音量、`tick` 都由底部钢琴坞统一管理。
@@ -135,6 +156,15 @@ npm test                # lint + typecheck + build + smoke + unit
   琴键长满整个坞），以及轨道与琴键之间的一条拽线——拖它改「轨道 : 琴键」的比例，
   音符会跟着轨道高度缩放（窗口始终是前方 5 拍）。开关与比例都记在 `localStorage`
   （`ms-po.fallOpen.v1` / `ms-po.fallHeight.v1`）；坞太矮时轨道自动收起，拖高就回来。
+
+## 已知限制
+
+- Cookbook 是 `marked` + 数据驱动轻外壳，不是完整文档框架：搜索是标题 / 正文子串匹配，
+  不做中文分词；要换主题或插件体系仍需自己扩 `DocLayout`。
+- 场景块 `prose / keySig / clef / staffRead / keyQuiz / roll / compare / links` 是预设枚举；
+  新增交互类型要同时加 `ScenarioBlock` kind 与组件（`BlockBody` 的 `never` 守卫会在类型检查时提醒）。
+- `roll` / `compare` 块是静态引用，播放请打开对应单题；这样场景页不会和单题的播放引擎抢钢琴。
+- `npm run test:browser` 需要 Node 20+、已启动的服务与 Chrome/CDP，默认不进入 `npm test`。
 
 ## 键盘绑定（内层设置页）
 
@@ -185,8 +215,9 @@ src/web/frontend/components/
 src/web/frontend/assets/music-stage.css  两个模块共用的版式（列表页 / 内层页 / 钢琴坞）
 src/web/frontend/pages/musicqna/
   index.tsx                            薄路由：问题库 ↔ 单题页 ↔ cookbook
-  questions/                           QuestionSpec 注册表与 40 题
-  components/                          QuestionIndex / QuestionStage / QuestionView / CookbookPage / stage/*
+  questions/                           QuestionSpec 注册表与 43 题
+  docs/                                Cookbook 文档树与 Markdown 渲染（marked）
+  components/                          QuestionIndex / QuestionStage / QuestionView / CookbookPage / stage/* / scenario/* / docs/*
 src/web/frontend/pages/music-practice/
   index.tsx                            薄路由：曲目库 ↔ 单曲目练习页
   useScores.ts                         两个页面共用的谱库读取

@@ -18,6 +18,7 @@ const walk = (items: { midi: number; label: string; detail: string }[]): DemoSte
 export const staffQuestions: QuestionSpec[] = [
   {
     slug: 'staff-lines-and-spaces',
+    scenarioOf: 'scenario-key-chain',
     prompt: '高音谱表的五条线和四个间，分别对应钢琴上的哪些键？',
     hint: '点谱面上的任意线或间，钢琴会立刻亮起；也可以点「播放」从下往上走一遍。',
     tags: ['五线谱', '基础'],

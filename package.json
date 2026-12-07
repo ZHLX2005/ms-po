@@ -1,6 +1,6 @@
 {
   "name": "ms-po",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "一台 88 键钢琴承载全部乐理演示的本地学习工作台；npx ms-po serve 一条命令启动",
   "type": "module",
   "main": "./dist/index.js",
@@ -57,10 +57,12 @@
     "lint": "eslint .",
     "test:smoke": "node tests/smoke.mjs",
     "test:unit": "node --import tsx --test tests/unit/*.test.mjs",
+    "test:browser": "node scripts/browser-check.mjs && node scripts/browser-mobile.mjs",
     "test": "npm run lint && npm run typecheck && npm run build && npm run test:smoke && npm run test:unit"
   },
   "dependencies": {
     "lucide-react": "^1.75.0",
+    "marked": "^15.0.12",
     "musicxml-io": "^0.14.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

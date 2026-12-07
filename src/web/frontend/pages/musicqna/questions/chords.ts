@@ -8,6 +8,7 @@ const MAJ = CHORDS.find((c) => c.id === 'maj')!;
 export const chordQuestions: QuestionSpec[] = [
   {
     slug: 'c-major-triad',
+    scenarioOf: 'scenario-chord-stack',
     prompt: 'C 大三和弦的 R、3、5，在琴上是怎么叠起来的？',
     hint: '先只点根音，再加三度，最后加五度；听每一步「厚度」的变化。',
     tags: ['和弦', '基础'],
@@ -26,6 +27,7 @@ export const chordQuestions: QuestionSpec[] = [
   },
   {
     slug: 'chord-inversions',
+    scenarioOf: 'scenario-chord-stack',
     prompt: 'C 大三和弦转位之后，为什么听起来还是同一个和弦？',
     hint: '原位 → 第一转位 → 第二转位，盯住三个音只是换了「谁在最低」。',
     tags: ['和弦', '对比'],
@@ -62,6 +64,7 @@ export const chordQuestions: QuestionSpec[] = [
   },
   {
     slug: 'major-vs-minor-chord',
+    scenarioOf: 'scenario-chord-stack',
     prompt: 'C 大三和弦与 C 小三和弦，只差一个键，为什么听感完全不同？',
     hint: 'A 侧大三，B 侧小三；比较第 3 号音 E 与 E♭。',
     tags: ['和弦', '对比'],

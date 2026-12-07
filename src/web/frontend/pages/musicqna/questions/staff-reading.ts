@@ -24,6 +24,7 @@ const at = (
 export const staffReadingQuestions: QuestionSpec[] = [
   {
     slug: 'staff-clefs',
+    scenarioOf: 'scenario-key-chain',
     prompt: '高音谱号为什么叫 G 谱号，低音谱号为什么叫 F 谱号？',
     hint: '看谱号自己「圈住」或「夹住」的是哪一条线。',
     tags: ['五线谱', '基础'],
@@ -44,6 +45,7 @@ export const staffReadingQuestions: QuestionSpec[] = [
   },
   {
     slug: 'staff-key-signature',
+    scenarioOf: 'scenario-key-chain',
     prompt: '调号里的一串升号，为什么总是从 F 开始？',
     hint: '升号有固定顺序：F C G D A E B；降号正好倒过来。',
     tags: ['五线谱', '调性', '基础'],

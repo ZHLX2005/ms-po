@@ -29,9 +29,11 @@ export default function QuestionStage({ question, cookbook }: { question?: Quest
     synth.stopAll();
     setPressed(new Set());
     setLastNote(null);
-    setMarks({});
+    // 题目页的批注由 QuestionView / 舞台自己铺；这里再清一次会覆盖它们
+    // （父级 effect 在子组件之后执行）。只有离开题目页时才需要清空钢琴。
+    if (cookbook || !question) setMarks({});
     document.title = `${title} · ms-po`;
-  }, [title]);
+  }, [title, cookbook, question]);
 
   const playNote = useCallback(
     (midi: number, opts?: { ms?: number; velocity?: number; timbre?: Timbre }) => {

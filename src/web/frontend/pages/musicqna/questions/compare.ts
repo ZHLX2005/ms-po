@@ -5,6 +5,7 @@ import { C4, chordStepSide, sideFromChord } from './helpers';
 export const compareQuestions: QuestionSpec[] = [
   {
     slug: 'triad-vs-seventh',
+    scenarioOf: 'scenario-chord-stack',
     prompt: 'C 大三和弦加上大七度，为什么就从「稳定」变成了「悬在半空」？',
     hint: 'A 侧三和弦，B 侧 maj7；注意第 4 个音 B 与根音 C 的半音关系。',
     tags: ['和弦', '对比'],
@@ -26,6 +27,7 @@ export const compareQuestions: QuestionSpec[] = [
   },
   {
     slug: 'sus-vs-major',
+    scenarioOf: 'scenario-chord-stack',
     prompt: 'C 大三和弦把三度换成四度，为什么会变得「悬置」？',
     hint: 'A 侧 C-E-G，B 侧 C-F-G；比较 E4 与 F4。',
     tags: ['和弦', '对比'],

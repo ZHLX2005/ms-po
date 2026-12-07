@@ -14,6 +14,7 @@ import StaffStage from './stage/StaffStage';
 import StaffMap from './stage/StaffMap';
 import StaffDrill from './stage/StaffDrill';
 import KeySigStage from './stage/KeySigStage';
+import ScenarioView from './scenario/ScenarioView';
 
 function marksOfStep(step: DemoStep): PianoMarks {
   const marks: PianoMarks = {};
@@ -63,19 +64,26 @@ export default function QuestionView({ question, api }: { question: QuestionSpec
   const q = question;
   const hasSteps = q.steps.length > 0;
   const isDrill = q.visual === 'staffDrill' && !!q.drill;
-  /** 调号地图自带一套「点哪个调就点亮哪些键」的交互，钢琴批注交给它，页面不再覆盖。 */
-  const ownsPiano = q.visual === 'keySig';
+  const isScenario = q.visual === 'scenario' && !!q.scenario;
+  /** 只有含 keySig 块的场景会在挂载时自己铺批注；小测是懒挂载，roll/compare 不碰钢琴。
+   *  其余场景交给父级清空，避免把上一页的批注带进来。 */
+  const scenarioOwnsPiano = !!q.scenario?.blocks.some((block) => block.kind === 'keySig');
+  const ownsPiano = q.visual === 'keySig' || scenarioOwnsPiano;
   const currentStep = q.steps[current];
 
   useEffect(() => {
     setPlaying(false);
     setCurrent(-1);
     setFeedback(null);
-    apiRef.current.setKeyHandler(null);
-    if (isDrill || ownsPiano) {
-      if (isDrill) apiRef.current.setMarks({});
+    // 舞台自己管钢琴时（调号单题 / 含 keySig 块的场景），父级既不清批注也不清按键回调——
+    // 子组件的 effect 先跑、父级的后跑，父级再清一次会把舞台刚设好的状态覆盖掉。
+    // 不含 keySig 的场景（如和弦）走普通分支，由父级把上一页的批注清空。
+    if (!isDrill && !ownsPiano) apiRef.current.setKeyHandler(null);
+    if (isDrill) {
+      apiRef.current.setMarks({});
       return undefined;
     }
+    if (ownsPiano) return undefined;
     apiRef.current.setMarks(overviewMarks(q));
     if (!q.quiz && auto && q.steps.length) {
       const timer = window.setTimeout(() => {
@@ -188,6 +196,7 @@ export default function QuestionView({ question, api }: { question: QuestionSpec
       {q.visual === 'wave' && hasSteps && <WaveStage timbreId={currentStep?.timbreId} midi={currentStep?.notes[0]?.midi ?? 60} />}
       {q.visual === 'staff' && <StaffStage question={q} current={current} onPick={pickFromStage} />}
       {q.visual === 'keySig' && <KeySigStage api={api} />}
+      {isScenario && <ScenarioView question={q} api={api} />}
       {q.visual === 'staffMap' && <StaffMap onPick={pickFromStage} activeMidi={currentStep?.notes[0]?.midi ?? null} />}
       {isDrill && <StaffDrill spec={q.drill!} api={api} />}
 

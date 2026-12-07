@@ -9,16 +9,16 @@ import {
   degreeCells,
   keySigOf,
   keySigText,
+  markMapOfRow,
   recognition,
   type KeyRow,
 } from '../../../../components/theory/keytable';
-import type { MarkMap } from '../../../../components/piano';
 import type { StageApi } from '../../types';
 import StaffSVG from './StaffSVG';
 
 const DEFAULT_ORDER = -3; // E♭ 大调：3 个降号，跟练习曲里见到的那一串一样
 
-export default function KeySigStage({ api }: { api: StageApi }) {
+export default function KeySigStage({ api, onRowChange, locked = false }: { api: StageApi; onRowChange?: (row: KeyRow) => void; locked?: boolean }) {
   const [order, setOrder] = useState(DEFAULT_ORDER);
   const row = KEY_TABLE.find((k) => k.order === order) ?? KEY_TABLE[7]!;
   const cells = degreeCells(row);
@@ -26,38 +26,32 @@ export default function KeySigStage({ api }: { api: StageApi }) {
   const rec = recognition(row);
   const [active, setActive] = useState(-1);
   const timers = useRef<number[]>([]);
+  // StageApi 是个每次发声都会重建的对象（pressed / lastNote 变化），
+  // 依赖它做 effect 会把正在播放的音阶反复打断。播放走 ref 取最新值，
+  // effect 只依赖「当前调」与稳定的 setMarks。
+  const apiRef = useRef(api);
+  apiRef.current = api;
+  const setMarks = api.setMarks;
 
   const clearTimers = useCallback(() => {
     for (const t of timers.current) window.clearTimeout(t);
     timers.current = [];
   }, []);
 
-  const marksOf = useCallback((r: KeyRow): MarkMap => {
-    const map: MarkMap = {};
-    for (const cell of degreeCells(r)) {
-      map[cell.midi] = {
-        tone: cell.degree === 1 ? 'root' : 'tone',
-        dot: true,
-        label: cell.solfa,
-        sub: cell.name,
-      };
-    }
-    return map;
-  }, []);
-
   // 换调：钢琴上把七个音级整体点亮（do 用陶土色，其余墨绿）
   useEffect(() => {
-    api.setMarks(marksOf(row));
+    setMarks(markMapOfRow(row));
     setActive(-1);
+    onRowChange?.(row);
     return clearTimers;
-  }, [row, api, marksOf, clearTimers]);
+  }, [row, setMarks, clearTimers, onRowChange]);
 
   const playDegree = (index: number) => {
     clearTimers();
     const cell = cells[index];
     if (!cell) return;
     setActive(index);
-    api.playNote(cell.midi, { ms: 760 });
+    apiRef.current.playNote(cell.midi, { ms: 760 });
     timers.current.push(window.setTimeout(() => setActive(-1), 760));
   };
 
@@ -68,7 +62,7 @@ export default function KeySigStage({ api }: { api: StageApi }) {
       timers.current.push(
         window.setTimeout(() => {
           setActive(i);
-          api.playNote(cell.midi, { ms: 300, velocity: 0.85 });
+          apiRef.current.playNote(cell.midi, { ms: 300, velocity: 0.85 });
         }, i * 270),
       );
     });
@@ -82,13 +76,13 @@ export default function KeySigStage({ api }: { api: StageApi }) {
       const cell = cells[i];
       if (!cell) return;
       setActive(i);
-      api.playNote(cell.midi, { ms: 1000, velocity: 0.82 });
+      apiRef.current.playNote(cell.midi, { ms: 1000, velocity: 0.82 });
     });
     timers.current.push(window.setTimeout(() => setActive(-1), 1000));
   };
 
   return (
-    <div className="ks-wrap">
+    <div className={`ks-wrap${locked ? ' locked' : ''}`}>
       {/* 15 个调号按五度圈展开：左边 7 个降号调，中间 C，右边 7 个升号调 */}
       <div className="ks-strip">
         <div className="ks-axis">
@@ -103,6 +97,7 @@ export default function KeySigStage({ api }: { api: StageApi }) {
               role="tab"
               aria-selected={k.order === order}
               className={`ks-key${k.order === order ? ' on' : ''}${k.type === 'none' ? ' none' : ''}`}
+              disabled={locked}
               onClick={() => setOrder(k.order)}
               title={`${k.name} 大调 / ${k.minor} · ${keySigText(k)}`}
             >
@@ -149,6 +144,7 @@ export default function KeySigStage({ api }: { api: StageApi }) {
                 type="button"
                 key={cell.degree}
                 className={`ks-degree${i === active ? ' on' : ''}${cell.degree === 1 ? ' root' : ''}`}
+                disabled={locked}
                 onClick={() => playDegree(i)}
                 title={`${cell.name} · ${noteName(cell.midi)}`}
               >
@@ -160,8 +156,8 @@ export default function KeySigStage({ api }: { api: StageApi }) {
           </div>
 
           <div className="ks-actions">
-            <button type="button" className="q-btn primary" onClick={playScale}>听音阶</button>
-            <button type="button" className="q-btn" onClick={playChord}>听主和弦</button>
+            <button type="button" className="q-btn primary" disabled={locked} onClick={playScale}>听音阶</button>
+            <button type="button" className="q-btn" disabled={locked} onClick={playChord}>听主和弦</button>
             <span className="ks-hint">点任意一级单独听；钢琴上同步标出这七个键</span>
           </div>
         </div>

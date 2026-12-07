@@ -51,6 +51,7 @@ export const keyQuestions: QuestionSpec[] = [
   },
   {
     slug: 'fifth-circle',
+    scenarioOf: 'scenario-key-chain',
     prompt: '沿五度圈走 C → G → D → A，每换一个调，琴上多了什么？',
     hint: '每一步只多一个升号；听主音越来越高，调号越来越「紧」。',
     tags: ['调性', '对比'],

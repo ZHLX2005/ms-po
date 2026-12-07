@@ -13,7 +13,7 @@ const RANGES: Record<Clef, number[]> = {
   bass: [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0],
 };
 
-function ClefMap({ clef, onPick, active }: { clef: Clef; onPick: (midi: number) => void; active?: number | null }) {
+function ClefMap({ clef, onPick, active, locked = false }: { clef: Clef; onPick: (midi: number) => void; active?: number | null; locked?: boolean }) {
   const rows = RANGES[clef].map((step) => ({ step, midi: midiOfStep(step, clef) }));
   // 谱面上只画「当前选中的那一个音」，其余位置交给整条可点的透明带：
   // 不用瞄准小圆点，点哪条线 / 哪个间就是哪个音。
@@ -34,10 +34,10 @@ function ClefMap({ clef, onPick, active }: { clef: Clef; onPick: (midi: number) 
       <StaffSVG
         clef={clef}
         notes={notes}
-        onPick={pick}
+        onPick={locked ? undefined : pick}
         showLabels
-        pickSteps={RANGES[clef]}
-        onPickStep={(step) => pick(midiOfStep(step, clef))}
+        pickSteps={locked ? undefined : RANGES[clef]}
+        onPickStep={locked ? undefined : (step) => pick(midiOfStep(step, clef))}
       />
       <div className="staff-map-rows">
         {rows.map(({ step, midi }) => (
@@ -45,6 +45,7 @@ function ClefMap({ clef, onPick, active }: { clef: Clef; onPick: (midi: number) 
             type="button"
             key={step}
             className={`staff-map-row${activeHere === midi ? ' on' : ''}${step % 2 === 0 ? ' is-line' : ''}`}
+            disabled={locked}
             onClick={() => pick(midi)}
             title={`${stepLabel(step)} · ${noteName(midi)} · MIDI ${midi}`}
           >
@@ -63,7 +64,7 @@ function ClefMap({ clef, onPick, active }: { clef: Clef; onPick: (midi: number) 
   );
 }
 
-export default function StaffMap({ onPick, activeMidi }: { onPick: (midi: number) => void; activeMidi?: number | null }) {
+export default function StaffMap({ onPick, activeMidi, locked = false }: { onPick: (midi: number) => void; activeMidi?: number | null; locked?: boolean }) {
   const [picked, setPicked] = useState<number | null>(null);
   const active = picked ?? activeMidi ?? null;
   const pick = (midi: number) => {
@@ -72,11 +73,11 @@ export default function StaffMap({ onPick, activeMidi }: { onPick: (midi: number
   };
 
   return (
-    <div className="staff-stage grand">
+    <div className={`staff-stage grand${locked ? ' locked' : ''}`}>
       <div className="staff-grand">
         <div className="staff-map-grid">
-          <ClefMap clef="treble" onPick={pick} active={active} />
-          <ClefMap clef="bass" onPick={pick} active={active} />
+          <ClefMap clef="treble" onPick={pick} active={active} locked={locked} />
+          <ClefMap clef="bass" onPick={pick} active={active} locked={locked} />
         </div>
         <p className="staff-legend">线是「音级」，间也是「音级」：越往上音越高；跨出五线就用加线延长坐标纸。</p>
       </div>

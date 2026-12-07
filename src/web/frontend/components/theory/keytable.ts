@@ -75,6 +75,30 @@ export function spellScale(row: KeyRow): string[] {
 
 export type DegreeCell = { degree: number; solfa: string; name: string; pc: number; midi: number };
 
+/** 一个调的七个钢琴批注：do 用 root，其余用 tone。舞台与场景恢复共用这一份。 */
+export type RowMark = { midi: number; tone: 'root' | 'tone'; dot: true; label: string; sub: string };
+
+export function marksOfRow(row: KeyRow): RowMark[] {
+  return degreeCells(row).map((cell) => ({
+    midi: cell.midi,
+    tone: cell.degree === 1 ? 'root' : 'tone',
+    dot: true,
+    label: cell.solfa,
+    sub: cell.name,
+  }));
+}
+
+/** 钢琴舞台要的 { midi: mark } 结构；与 RowMark 数据共用同一份生成逻辑。 */
+export type RowMarkMap = Record<number, { tone: 'root' | 'tone'; dot: true; label: string; sub: string }>;
+
+export function markMapOfRow(row: KeyRow): RowMarkMap {
+  const map: RowMarkMap = {};
+  for (const mark of marksOfRow(row)) {
+    map[mark.midi] = { tone: mark.tone, dot: mark.dot, label: mark.label, sub: mark.sub };
+  }
+  return map;
+}
+
 /** 一个调号的七个音级：级数 + 唱名 + 音名 + 钢琴键（主音放在 C4–B4 之间，方便对照）。 */
 export function degreeCells(row: KeyRow): DegreeCell[] {
   const names = spellScale(row);
@@ -86,6 +110,16 @@ export function degreeCells(row: KeyRow): DegreeCell[] {
     pc: (row.pc + MAJOR_SEMIS[i]!) % 12,
     midi: tonic + MAJOR_SEMIS[i]!,
   }));
+}
+
+/** 调号主音的**带八度拼写**：C♭ 大调写 C♭5，而不是等音的 B4。 */
+export function tonicLabel(row: KeyRow): string {
+  const midi = 60 + row.pc;
+  const letter = row.name[0] as (typeof LETTERS)[number];
+  const natural = NATURAL_PC[letter]!;
+  const accidental = row.name.includes('♭') ? -1 : row.name.includes('♯') ? 1 : 0;
+  const octave = Math.floor((midi - natural - accidental) / 12) - 1;
+  return `${row.name}${octave}`;
 }
 
 /** 调号的一句话描述：`3 个降号（B♭ E♭ A♭）` / `没有升降号`。 */

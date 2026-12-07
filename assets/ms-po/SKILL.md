@@ -40,10 +40,11 @@ node bin/po.mjs skill install --all   # 一次装全部 skill（与 name / --gro
 页面按**垂直分层**组织：「切换条目的列表页」与「主要体验的内层页」是两个不同的全屏页，
 内层页上不再有侧栏，也没有模块切换条。
 
-- `#/musicqna`：问题库，一屏看全 40 题（搜索 + 标签过滤 + Cookbook 入口）。
-- `#/musicqna/<slug>`：一题一页，例如 `#/musicqna/c-major-triad`、`#/musicqna/waveform-shapes`。
-- `#/musicqna/cookbook`：一页纸速查（键盘、五线谱、加题、CLI、排查），音名可直接点响。
-- `#/music-practice`：曲目库，一屏看全所有练习谱（内置 3 首 + 已落盘的），点卡片进入。
+- `#/musicqna`：问题库，一屏看全 43 题（搜索 + 标签过滤 + Cookbook 入口）；场景题置顶成宽卡。
+- `#/musicqna/<slug>`：一题一页，例如 `#/musicqna/c-major-triad`、`#/musicqna/waveform-shapes`、
+  `#/musicqna/scenario-key-chain`、`#/musicqna/scenario-chord-stack`（组合场景）。
+- `#/musicqna/cookbook`：文档站式速查（左树 / 中文档 / 右本页目录，`?doc=<id>` 可深链）。
+- `#/music-practice`：曲目库，一屏看全所有练习谱（内置 4 首 + 已落盘的），点卡片进入。
 - `#/music-practice/<id>`：单曲目练习页（整首五线谱 + 控制条 + 跟手判定）；老的
   `#/music-practice?score=<id>` 深链仍然认。页面顶部紧贴一行小字**基础信息**（调号 / 拍号 /
   速度 / 谱号 / 小节 / 音数 / 声部 / 来源），下面一行标题，再下面是逐条列出的**谱面档案**
@@ -67,7 +68,12 @@ node bin/po.mjs skill install --all   # 一次装全部 skill（与 name / --gro
 - 问题数据里的 `visual` 选择图解：`roll`（卷帘）、`compare`（A/B 对比）、
   `grid`（节奏格）、`explain`（谐波频谱）、`wave`（波形 + ADSR 包络）、`staff`（谱号）、
   `staffMap`（线间 ↔ 琴键映射）、`staffDrill`（随机听写）、`keySig`（调号地图：15 个调号
-  按五度圈排开，点一个就同时换谱面调号、七个音级与钢琴批注，音名 / 唱名对照在表里）。
+  按五度圈排开，点一个就同时换谱面调号、七个音级与钢琴批注，音名 / 唱名对照在表里）、
+  `scenario`（组合场景：`scenario.blocks` 按顺序挂内置块 `prose` / `keySig` / `clef` /
+  `staffRead` / `keyQuiz` / `roll` / `compare` / `links`，把一组知识点串成一页；`roll` /
+  `compare` 直接引用现成单题的 `slug`；新增知识点只加数据）。
+- 单题可以写 `scenarioOf: '<场景 slug>'`：列表页默认把它收进「场景内单题」折叠区，
+  搜索与 `#/musicqna/<slug>` 深链都不受影响。
 - 所有图解只是辅助；答案始终通过 `StageApi.setMarks` 投影到底部 88 键钢琴。
 - 底部钢琴可拖拽高度（190px–56vh），高度存 `localStorage` 的 `ms-po.pianoHeight.v1`。
 - 钢琴上方的「下落音符」轨道槽（只有练习页用）：工具条「下落音符」开关可整条关掉，
@@ -100,7 +106,7 @@ HTTP 等价 `GET/POST /api/musicqna/content`。
 （粘贴 JSON 落盘）。
 
 ```bash
-node bin/po.mjs score list                  # 谱库（内置 3 首 + 已落盘的），--json 带 storedIds
+node bin/po.mjs score list                  # 谱库（内置 4 首 + 已落盘的），--json 带 storedIds
 node bin/po.mjs score save --file ./song.json
 node bin/po.mjs score save --score '{"title":"…","key":"C","measures":[[…]]}'
 node bin/po.mjs score delete --id my-song
@@ -159,7 +165,8 @@ HTTP 等价 `GET / POST /api/music-practice/scores`、`DELETE`（带 id）。同
 1. 用户要求启动面板 → `serve`，确认 http://127.0.0.1:7654 可访问。
 2. 用户问「有哪些接口/命令」→ `routes`。
 3. 用户要新增一个乐理概念 → 在 `questions/` 写 `QuestionSpec` + 注册表登记，
-   跑 `npm run typecheck && npm run lint && npm test`。
+   跑 `npm run typecheck && npm run lint && npm test`；要验真实交互时，
+   起服务 + 一个 headless Chrome，再跑 `CDP_PORT=<端口> npm run test:browser`（Node 20+）。
 4. 用户发来谱子截图要练 → 识别成练习谱 JSON → `score save --file` → 曲目库
    `#/music-practice` 里点卡片，或 `#/music-practice/<id>` 直接练
    （双手谱写 `clef: "grand"` + `{R,L}` 小节）。

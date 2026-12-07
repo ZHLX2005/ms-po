@@ -20,8 +20,29 @@ export type {
   StaffDrillSpec,
 } from '../../components/theory/types';
 
-export type QTag = '音阶' | '和弦' | '音程' | '节奏' | '调性' | '音色' | '对比' | '验证' | '基础' | '五线谱';
-export type QVisual = 'roll' | 'compare' | 'grid' | 'explain' | 'wave' | 'staff' | 'staffMap' | 'staffDrill' | 'keySig';
+export type QTag =
+  | '音阶'
+  | '和弦'
+  | '音程'
+  | '节奏'
+  | '调性'
+  | '音色'
+  | '对比'
+  | '验证'
+  | '基础'
+  | '五线谱'
+  | '场景';
+export type QVisual =
+  | 'roll'
+  | 'compare'
+  | 'grid'
+  | 'explain'
+  | 'wave'
+  | 'staff'
+  | 'staffMap'
+  | 'staffDrill'
+  | 'keySig'
+  | 'scenario';
 export type Side = 'A' | 'B';
 
 export type DemoNote = {
@@ -82,6 +103,25 @@ export type QuizSpec = {
   staff?: { clef: Clef; midi: number };
 };
 
+/**
+ * 场景题的一个区块。kind 是**内置组件的枚举**，其余字段只是配置：
+ * 以后加一个知识点 = 在数据里按顺序列块，组件不用改。
+ */
+export type ScenarioBlock =
+  | { kind: 'prose'; kicker: string; title: string; md: string }
+  | { kind: 'keySig'; kicker: string; title: string }
+  | { kind: 'clef'; kicker: string; title: string; terms?: { term: string; desc: string }[] }
+  | { kind: 'staffRead'; kicker: string; title: string }
+  | { kind: 'keyQuiz'; kicker: string; title: string; rounds?: number }
+  | { kind: 'roll'; kicker: string; title: string; slug: string }
+  | { kind: 'compare'; kicker: string; title: string; slug: string }
+  | { kind: 'links'; kicker: string; title: string; items: { slug: string; note?: string }[] };
+
+export type ScenarioSpec = {
+  /** 场景页顶部的区块索引由 blocks 自动生成 */
+  blocks: ScenarioBlock[];
+};
+
 export type QuestionSpec = {
   slug: string;
   prompt: string;
@@ -97,5 +137,9 @@ export type QuestionSpec = {
   staff?: StaffSpec;
   /** 随机出题的谱面演练 */
   drill?: StaffDrillSpec;
+  /** 组合式场景：内置块按顺序串成一页 */
+  scenario?: ScenarioSpec;
+  /** 这道单题被哪个场景吸收；列表页会把它收进「场景内单题」折叠区，深链仍然可用 */
+  scenarioOf?: string;
   facts: string[];
 };

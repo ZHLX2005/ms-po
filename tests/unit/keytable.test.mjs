@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 const K = await import('../../src/web/frontend/components/theory/keytable.ts');
-const { KEY_TABLE, accidentalNames, degreeCells, keySigOf, keySigText, recognition, spellScale } = K;
+const { KEY_TABLE, accidentalNames, degreeCells, keySigOf, keySigText, markMapOfRow, recognition, spellScale, tonicLabel } = K;
 
 const row = (name) => KEY_TABLE.find((k) => k.name === name);
 
@@ -63,4 +63,24 @@ test('等音：C♯ 与 D♭ 是同一个键位、不同调号', () => {
   assert.equal(db.count, 5);
   assert.equal(cs.minor, 'A♯m');
   assert.equal(db.minor, 'B♭m');
+});
+
+test('主音拼写：降号调写降号音名，不拿等音的升号名代替', () => {
+  assert.equal(tonicLabel(row('C♭')), 'C♭5');
+  assert.equal(tonicLabel(row('G♭')), 'G♭4');
+  assert.equal(tonicLabel(row('D♭')), 'D♭4');
+  assert.equal(tonicLabel(row('A♭')), 'A♭4');
+  assert.equal(tonicLabel(row('E♭')), 'E♭4');
+  assert.equal(tonicLabel(row('B♭')), 'B♭4');
+  assert.equal(tonicLabel(row('F')), 'F4');
+  assert.equal(tonicLabel(row('C♯')), 'C♯4');
+  assert.equal(tonicLabel(row('C')), 'C4');
+});
+
+test('钢琴批注：七个音级、do 用 root，场景恢复与舞台共用同一份', () => {
+  const map = markMapOfRow(row('E♭'));
+  assert.equal(Object.keys(map).length, 7);
+  assert.deepEqual(map[63], { tone: 'root', dot: true, label: 'do', sub: 'E♭' });
+  assert.deepEqual(map[65], { tone: 'tone', dot: true, label: 're', sub: 'F' });
+  assert.deepEqual(map[70], { tone: 'tone', dot: true, label: 'sol', sub: 'B♭' });
 });
