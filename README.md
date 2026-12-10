@@ -77,11 +77,12 @@ CDP_PORT=9333 npm run test:browser
 新增一个问题只需要在 `questions/<子目录>.ts` 写一份 `QuestionSpec` 并在
 `registry.ts` 登记，路由与 filter 会自动带上它，不需要新页面文件。
 
-当前 43 题分布（2 道**场景题** + 41 道单题）：
+当前 44 题分布（3 道**场景题** + 41 道单题）：
 
 | 子目录 | 概念 |
 | --- | --- |
 | `scenarios.ts` | 场景组合：调号 × 五线谱 × 钢琴；和弦 × 音程 × 钢琴 |
+| `scenario-transpose.ts` | 场景：移调 × 调号 × 和声（12 个调里的同一句旋律与 I–IV–V–I） |
 | `scales.ts` | C 大调、大小调对比、多利亚调式 |
 | `chords.ts` | 大三和弦结构、转位、ii–V–I、大小三和弦对比 |
 | `intervals.ts` | 纯五 vs 纯八、13 音程全览、A4 频率、泛音列 |
@@ -136,9 +137,11 @@ CDP_PORT=9333 npm run test:browser
   谱面的调号、七个音级的音名 / 唱名、钢琴上点亮的七个键和「怎么认出主音」的规则一起换；
   可以逐级听、整条音阶听、听主和弦。数据在 `components/theory/keytable.ts`（纯函数，可单测）。
 - `scenario`：组合式场景。一份 `scenario.blocks` 按顺序挂载内置块（`prose` / `keySig` /
-  `clef` / `staffRead` / `keyQuiz` / `roll` / `compare` / `links`），把一组相关知识点串成一页；
+  `clef` / `staffRead` / `transpose` / `keyQuiz` / `roll` / `compare` / `links`），把一组相关知识点串成一页；
   `roll` / `compare` 直接引用现成单题的舞台（写 `slug`），不复制数据。列表页会把场景单独置顶
   成一张宽卡，被它吸收的单题（`scenarioOf`）收进「场景内单题」折叠区，深链全部保留。
+- `transpose` 块：移调舞台。12 个调一排，`mode: 'melody'` 用小星星第一句演示「级数不动、音名全换」，
+  `mode: 'cadence'` 用 I–IV–V–I 演示「换调后和声关系不变」；谱面调号、七个音级与钢琴批注同步换。
 
 声音全部由 `components/piano/synth.ts` 用零依赖 Web Audio 合成：谐波加法 + ADSR，
 不下载任何音频采样。音色切换、音量、`tick` 都由底部钢琴坞统一管理。
@@ -161,7 +164,7 @@ CDP_PORT=9333 npm run test:browser
 
 - Cookbook 是 `marked` + 数据驱动轻外壳，不是完整文档框架：搜索是标题 / 正文子串匹配，
   不做中文分词；要换主题或插件体系仍需自己扩 `DocLayout`。
-- 场景块 `prose / keySig / clef / staffRead / keyQuiz / roll / compare / links` 是预设枚举；
+- 场景块 `prose / keySig / clef / staffRead / transpose / keyQuiz / roll / compare / links` 是预设枚举；
   新增交互类型要同时加 `ScenarioBlock` kind 与组件（`BlockBody` 的 `never` 守卫会在类型检查时提醒）。
 - `roll` / `compare` 块是静态引用，播放请打开对应单题；这样场景页不会和单题的播放引擎抢钢琴。
 - `npm run test:browser` 需要 Node 20+、已启动的服务与 Chrome/CDP，默认不进入 `npm test`。
@@ -253,3 +256,5 @@ src/web/frontend/pages/music-keys/
 - 「切换条目」与「主要体验」是两个不同的全屏页：列表页一屏看全，内层页一屏只做一件事，
   内层页上不再放侧栏与模块切换条。
 - 按键弹琴是备用通道（用户有真琴），键位 UI 只留在内层页 `#/music-keys`。
+
+

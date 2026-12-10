@@ -40,9 +40,9 @@ node bin/po.mjs skill install --all   # 一次装全部 skill（与 name / --gro
 页面按**垂直分层**组织：「切换条目的列表页」与「主要体验的内层页」是两个不同的全屏页，
 内层页上不再有侧栏，也没有模块切换条。
 
-- `#/musicqna`：问题库，一屏看全 43 题（搜索 + 标签过滤 + Cookbook 入口）；场景题置顶成宽卡。
+- `#/musicqna`：问题库，一屏看全 44 题（搜索 + 标签过滤 + Cookbook 入口）；场景题置顶成宽卡。
 - `#/musicqna/<slug>`：一题一页，例如 `#/musicqna/c-major-triad`、`#/musicqna/waveform-shapes`、
-  `#/musicqna/scenario-key-chain`、`#/musicqna/scenario-chord-stack`（组合场景）。
+  `#/musicqna/scenario-key-chain`、`#/musicqna/scenario-chord-stack`、`#/musicqna/scenario-transpose`（组合场景）。
 - `#/musicqna/cookbook`：文档站式速查（左树 / 中文档 / 右本页目录，`?doc=<id>` 可深链）。
 - `#/music-practice`：曲目库，一屏看全所有练习谱（内置 4 首 + 已落盘的），点卡片进入。
 - `#/music-practice/<id>`：单曲目练习页（整首五线谱 + 控制条 + 跟手判定）；老的
@@ -69,7 +69,7 @@ node bin/po.mjs skill install --all   # 一次装全部 skill（与 name / --gro
   `grid`（节奏格）、`explain`（谐波频谱）、`wave`（波形 + ADSR 包络）、`staff`（谱号）、
   `staffMap`（线间 ↔ 琴键映射）、`staffDrill`（随机听写）、`keySig`（调号地图：15 个调号
   按五度圈排开，点一个就同时换谱面调号、七个音级与钢琴批注，音名 / 唱名对照在表里）、
-  `scenario`（组合场景：`scenario.blocks` 按顺序挂内置块 `prose` / `keySig` / `clef` /
+  `scenario`（组合场景：`scenario.blocks` 按顺序挂内置块 `prose` / `keySig` / `clef` / `transpose` /
   `staffRead` / `keyQuiz` / `roll` / `compare` / `links`，把一组知识点串成一页；`roll` /
   `compare` 直接引用现成单题的 `slug`；新增知识点只加数据）。
 - 单题可以写 `scenarioOf: '<场景 slug>'`：列表页默认把它收进「场景内单题」折叠区，
@@ -179,3 +179,4 @@ HTTP 等价 `GET / POST /api/music-practice/scores`、`DELETE`（带 id）。同
 - 本 skill 只能在 ms-po 项目根目录安装：非该目录会被安装钩子拒绝。
 - 命令、参数与 flag 的权威清单看 `routes --json`，不要凭记忆杜撰。
 - 不要恢复旧的「七个并列模块」结构；页面约束是一题一页、钢琴为唯一舞台。
+

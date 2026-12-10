@@ -10,6 +10,7 @@ import { quizQuestions } from './quiz';
 import { rhythmQuestions } from './rhythm';
 import { scaleQuestions } from './scales';
 import { scenarioQuestions } from './scenarios';
+import { transposeScenario } from './scenario-transpose';
 import { staffQuestions } from './staff';
 import { staffReadingQuestions } from './staff-reading';
 import { timbreQuestions } from './timbre';
@@ -17,6 +18,7 @@ import { timbreQuestions } from './timbre';
 export const QUESTIONS: QuestionSpec[] = [
   // 场景题排最前：列表页会把它们单独置顶成「知识点」宽卡
   ...scenarioQuestions,
+  ...transposeScenario,
   ...scaleQuestions,
   ...chordQuestions,
   ...intervalQuestions,

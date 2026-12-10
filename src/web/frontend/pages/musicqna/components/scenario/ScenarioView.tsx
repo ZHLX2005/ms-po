@@ -14,6 +14,7 @@ import CompareStage from '../stage/CompareStage';
 import ScoreRoll from '../stage/ScoreRoll';
 import ClefStage from './ClefStage';
 import KeyQuiz from './KeyQuiz';
+import TransposeStage from './TransposeStage';
 
 function ProseBlock({ md, onPlayNote }: { md: string; onPlayNote: (midi: number) => void }) {
   const html = useMemo(() => renderDoc(md), [md]);
@@ -114,6 +115,8 @@ function BlockBody({
       return <ClefStage api={api} terms={block.terms} locked={locked} />;
     case 'staffRead':
       return <StaffMap onPick={(midi) => api.playNote(midi, { ms: 900 })} activeMidi={null} locked={locked} />;
+    case 'transpose':
+      return <TransposeStage api={api} mode={block.mode} locked={locked} />;
     case 'keyQuiz':
       return <QuizBlock api={api} rounds={block.rounds} onOpen={onQuizOpen} onClose={onQuizClose} />;
     case 'roll': {
