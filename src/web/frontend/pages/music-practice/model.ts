@@ -40,6 +40,13 @@ export type PracticePitch = {
   dotted: boolean;
   /** 延音线：连到下一个同音高 */
   tie?: boolean;
+  /**
+   * 延音线的「后半段」：这个音不重新击键，只是把上一个音的时值接下去。
+   * 示范播放 / 跟手判定都跳过它（谱面照常画）。
+   */
+  held?: boolean;
+  /** 从这次击键算起，连到整条延音线结束的总时值（拍）；没有延音线时等于 len */
+  tiedLen?: number;
   /** 重音记号 > */
   accent?: boolean;
 };
@@ -318,6 +325,9 @@ export function buildTimeline(score: PracticeScore): PracticeTimeline {
     cursor = start + beats;
   });
 
+  // 延音线成链：从后往前接，A—B—C 三个音会算成「A 响 A+B+C，B / C 不再击键」
+  resolveTies(events);
+
   const count = measures.length;
   const rawPhrases = score.phrases?.length ? score.phrases : autoPhrases(count);
   const phrases: PracticePhraseView[] = rawPhrases.map((p, i) => {
@@ -416,10 +426,29 @@ export function positionOf(tl: PracticeTimeline, beat: number) {
   };
 }
 
-/** 事件在键盘上的目标音（跟手模式判对错、钢琴批注都用它）。 */
+/** 事件在键盘上的目标音（跟手模式判对错、钢琴批注都用它）。延音线的后半段不用再按。 */
 export function targetMidis(event: PracticeEventView | undefined): number[] {
   if (!event || event.rest) return [];
-  return event.pitches.map((p) => p.midi);
+  return event.pitches.filter((p) => !p.held).map((p) => p.midi);
+}
+
+/**
+ * 延音线成链：从后往前扫，把「被连到的那个音」标成 held，并把它的时值累进起点。
+ * 从前扫会把 A—B—C 算成两段各自延长，A 的时长走不到 C。
+ */
+function resolveTies(events: PracticeEventView[]): void {
+  for (let i = events.length - 1; i >= 0; i--) {
+    for (const p of events[i]!.pitches) {
+      if (!p.tie) continue;
+      let next: PracticePitch | undefined;
+      for (let j = i + 1; j < events.length && !next; j++) {
+        next = events[j]!.pitches.find((q) => q.hand === p.hand && q.midi === p.midi);
+      }
+      if (!next) continue;
+      if (!next.held) next.held = true;
+      p.tiedLen = p.len + (next.tiedLen ?? next.len);
+    }
+  }
 }
 
 /**

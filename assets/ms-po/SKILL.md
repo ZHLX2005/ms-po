@@ -17,8 +17,11 @@ CLI 命令与 HTTP 路由。页面本身是问题驱动的工作台，不是并�
 # 不安装直接启动（发布到 npm 后）
 npx ms-po serve
 
-# 启动 Web 面板（默认端口 7654）
+# 启动 Web 面板（默认端口 7654，只听 127.0.0.1）
 node bin/po.mjs serve            # 开发期：npm run dev（前端 7655 代理到 7654）
+
+# 部署到服务器 / 局域网访问：监听 0.0.0.0（页面的同源请求照常可用）
+node bin/po.mjs serve --host 0.0.0.0 --port 7654 --no-open
 
 # 查看全部命令与 HTTP 路由对照
 node bin/po.mjs routes
@@ -156,7 +159,7 @@ HTTP 等价 `GET / POST /api/music-practice/scores`、`DELETE`（带 id）。同
 | `octave` | `0` 中音区（简谱不加点），`+1` 高八度，`-1` 低八度 |
 | `finger` | 指法 1–5 |
 | `hand` | `R` / `L`（单声部写法里可标；`{R,L}` 写法里不用标） |
-| `tie` | `true` = 延音线，连到下一个同音高 |
+| `tie` | `true` = 延音线，连到下一个同音高（示范播放不重新击键、跟手不用再按，时值自动接长） |
 | `accent` | `true` = 重音记号 `>` |
 | `lyric` | 歌词 / 唱名标注 |
 

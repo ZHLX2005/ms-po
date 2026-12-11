@@ -44,11 +44,14 @@ export default function PracticeRoll({ tl, pos, currentEvent }: { tl: PracticeTi
     const d = e.beat - pos;
     if (d > WINDOW_AFTER) continue;
     for (const p of e.pitches) {
+      // 延音线的后半段不另起一条：它已经并进起点的时值里（tiedLen），瀑布上就是一根长条
+      if (p.held) continue;
       // 每个音按自己的时值画：双手谱里同一拍的左右手时值可以不同
-      if (d + p.len < -WINDOW_BEFORE) continue;
+      const len = p.tiedLen ?? p.len;
+      if (d + len < -WINDOW_BEFORE) continue;
       const r = keyRectPct(p.midi);
       if (!r) continue;
-      const h = Math.max(7, p.len * px - 2);
+      const h = Math.max(7, len * px - 2);
       bars.push(
         <span
           key={`${e.index}-${p.midi}`}

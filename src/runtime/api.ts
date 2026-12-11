@@ -137,14 +137,18 @@ export class ApiRouter {
     return JSON.parse(Buffer.concat(chunks).toString('utf8')) as Record<string, unknown>;
   }
 
-  // 跨站防护。服务虽然只绑 127.0.0.1，但用户浏览器里的任意页面都能向它发起请求——
+  // 跨站防护。默认只绑 127.0.0.1，但用户浏览器里的任意页面都能向它发起请求——
   // 少了这道校验，一个恶意网页就能 POST /api/repos/scan 或 DELETE /api/repos/:id。
   // 浏览器发跨域请求必带 Origin，非浏览器客户端（curl / agent / 测试）不带，故放行。
+  // 同源（Origin 的 host 与本次请求的 Host 一致）也放行：--host 0.0.0.0 部署到服务器、
+  // 或经反向代理从域名访问时，页面自己的请求必须能过。
   private originAllowed(req: IncomingMessage): boolean {
     const origin = req.headers.origin;
     if (!origin) return true;
     try {
-      const h = new URL(origin).hostname;
+      const from = new URL(origin);
+      if (req.headers.host && from.host === req.headers.host) return true;
+      const h = from.hostname;
       return h === '127.0.0.1' || h === 'localhost' || h === '::1';
     } catch {
       return false;

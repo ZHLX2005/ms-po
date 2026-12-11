@@ -15,6 +15,7 @@ const VERSION = (
 
 const serveInput = z.object({
   port: z.number().optional(),
+  host: z.string().optional(),
   'no-open': z.boolean().optional(),
 });
 
@@ -22,7 +23,8 @@ export class ServeAction extends ActionBase {
   @action({
     id: 'serve',
     cli: ['serve'],
-    summary: '启动 Web 面板（默认 :7654；--port N 改端口；--no-open 不开浏览器；端口上已是本面板则直接打开它；NX_SERVE_NO_OPEN=1 全局不开浏览器）',
+    summary:
+      '启动 Web 面板（默认 :7654、只听 127.0.0.1；--port N 改端口；--host 0.0.0.0 让局域网/服务器访问；--no-open 不开浏览器；端口上已是本面板则直接打开它；NX_SERVE_NO_OPEN=1 全局不开浏览器）',
     input: serveInput,
   })
   async serve(ctx: z.output<typeof serveInput>): Promise<never> {
@@ -30,7 +32,12 @@ export class ServeAction extends ActionBase {
     const { startServer } = await import('../../../runtime/server.js');
     const { openBrowser } = await import('../../../core/open.js');
     const { autoOpenEnabled, resolvePortConflict, describeOccupant } = await import('../../../core/serve-port.js');
-    const host = '127.0.0.1';
+    const rawHost = (ctx.host ?? '').trim();
+    const host = rawHost || '127.0.0.1';
+    // 绑 0.0.0.0 / :: 时，浏览器不能访问这两个地址，本机一律走回环
+    const loopback = host === '0.0.0.0' || host === '::' || host === '::1' ? '127.0.0.1' : host;
+    const wildcard = loopback !== host;
+    const probeHost = wildcard ? '127.0.0.1' : host;
     const desiredPort = ctx.port || DEFAULT_PORT;
     // --no-open 与 NX_SERVE_NO_OPEN 都看这里：后者是所有 nx-xx 项目共享的开关
     const canOpen = autoOpenEnabled(ctx['no-open'] === true);
@@ -42,11 +49,11 @@ export class ServeAction extends ActionBase {
       if (!err || (err as NodeJS.ErrnoException).code !== 'EADDRINUSE') throw err;
 
       // 端口被占：先问一句「上面跑的是不是我」。
-      const decision = await resolvePortConflict(desiredPort, APP_NAME, host);
+      const decision = await resolvePortConflict(desiredPort, APP_NAME, probeHost);
 
       if (decision.action === 'reuse') {
         // 自己的面板已经在跑：不重复启动，直接把浏览器指过去。
-        const addr = `http://${host}:${desiredPort}`;
+        const addr = `http://${loopback}:${desiredPort}`;
         console.log(APP_NAME + ' 已在运行：' + addr);
         console.log('直接打开浏览器（不重复启动）；如需重启请先停掉旧实例');
         if (canOpen) openBrowser(addr);
@@ -62,10 +69,11 @@ export class ServeAction extends ActionBase {
 
     const bound = server.address();
     const actualPort = typeof bound === 'object' && bound ? bound.port : desiredPort;
-    const addr = `http://${host}:${actualPort}`;
+    const addr = `http://${loopback}:${actualPort}`;
 
     console.log(APP_NAME + ' v' + VERSION);
     console.log(`面板:   ${addr}`);
+    if (wildcard) console.log(`监听:   ${host}:${actualPort}（0.0.0.0 = 局域网 / 服务器可以访问）`);
     console.log(`存储:   ${storePathFromEnv()}`);
     console.log('CLI:    ' + APP_NAME + ' help（每个按钮都有对应命令，agent 可加 --json）');
     console.log('按 Ctrl+C 停止');

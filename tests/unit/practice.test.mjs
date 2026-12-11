@@ -120,6 +120,50 @@ test('时间轴：小节起点、事件绝对拍、休止、和弦与分句', ()
   assert.deepEqual(targetMidis(tl.events[3]), []);
 });
 
+test('延音线：后半段不重新击键，时值累到起点上（A—B—C 也走整条链）', () => {
+  const tl = buildTimeline({
+    ...score,
+    timeSig: [4, 4],
+    measures: [
+      [
+        { degree: 1, len: 1, tie: true },
+        { degree: 1, len: 1, tie: true },
+        { degree: 1, len: 1 },
+        { degree: 5, len: 1 },
+      ],
+    ],
+  });
+  const [a, b, c, d] = tl.events;
+  // A 连到 B、B 又连到 C：A 一共响 3 拍，B / C 都不再击键
+  assert.equal(a.pitches[0].tiedLen, 3);
+  assert.equal(b.pitches[0].held, true);
+  assert.equal(c.pitches[0].held, true);
+  // 跟手判定只认真的有击键的音
+  assert.deepEqual(targetMidis(b), []);
+  assert.deepEqual(targetMidis(c), []);
+  // 没写 tie 的音不受影响
+  assert.equal(d.pitches[0].tiedLen, undefined);
+  assert.deepEqual(targetMidis(d), [67]);
+});
+
+test('延音线只在同一只手内接：左手同音高不会被右手连走', () => {
+  const tl = buildTimeline({
+    ...score,
+    clef: 'grand',
+    timeSig: [4, 4],
+    measures: [
+      {
+        R: [{ degree: 1, len: 2, tie: true }, { degree: 5, len: 2 }],
+        L: [
+          { degree: 1, octave: -1, len: 2 },
+          { degree: 1, octave: -1, len: 2 },
+        ],
+      },
+    ],
+  });
+  const held = tl.events.flatMap((e) => e.pitches.filter((p) => p.held));
+  assert.equal(held.length, 0);
+});
 test('显式分句按小节区间落成拍区间；和弦时值取第一个音', () => {
   const tl = buildTimeline({
     ...score,

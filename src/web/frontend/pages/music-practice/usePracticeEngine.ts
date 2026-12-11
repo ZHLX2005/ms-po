@@ -124,9 +124,12 @@ export function usePracticeEngine(tl: PracticeTimeline | null, audioRef: Mutable
         const e = t.events[cursorRef.current]!;
         if (e.beat >= limit - 1e-9) break;
         if (e.beat >= floor - 1e-9) {
-          // 每个音按自己的时值响：双手谱里左右手时值不同
+          // 每个音按自己的时值响：双手谱里左右手时值不同。
+          // 延音线连到的后半段（held）不再击键，把整条线的时长算在前一个音上。
           for (const p of e.pitches) {
-            audio.playNote(p.midi, { ms: Math.max(140, p.len * beatSec * 1000 * 0.92), velocity: 0.85 });
+            if (p.held) continue;
+            const len = p.tiedLen ?? p.len;
+            audio.playNote(p.midi, { ms: Math.max(140, len * beatSec * 1000 * 0.96), velocity: 0.85 });
           }
         }
         cursorRef.current++;
@@ -226,13 +229,13 @@ export function usePracticeEngine(tl: PracticeTimeline | null, audioRef: Mutable
     [advance],
   );
 
-  // 跟手模式下的休止符：等够时值自动往前走
+  // 跟手模式下「不用按键的格子」：休止符，以及延音线连到的后半段——等够时值自动往前走
   const currentEvent = tl ? eventIndexAt(tl, pos) : -1;
   useEffect(() => {
     const t = tlRef.current;
     if (!playing || prefs.mode !== 'follow' || !t) return;
     const e = t.events[currentEvent];
-    if (!e || !e.rest) return;
+    if (!e || (!e.rest && targetMidis(e).length)) return;
     const ms = Math.min(1500, Math.max(260, (e.len * 60000) / (t.bpm * prefs.rate)));
     const timer = window.setTimeout(() => advance(currentEvent), ms);
     return () => window.clearTimeout(timer);
