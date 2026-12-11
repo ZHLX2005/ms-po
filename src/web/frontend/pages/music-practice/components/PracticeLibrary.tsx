@@ -51,7 +51,8 @@ export default function PracticeLibrary({ scores, storedIds, loading, error, ref
           index: i + 1,
           score: s,
           measures: tl.measures.length,
-          notes: tl.events.filter((e) => !e.rest).length,
+          // 与练习页头部「N 个音」同一口径：和弦里的每个音头都算（events 会把和弦合成一个事件）
+          notes: tl.events.flatMap((e) => e.pitches).length,
           twoHand: (s.clef ?? 'treble') === 'grand',
           stored: storedIds.includes(id),
           progress: Math.min(1, prefs.pos / Math.max(tl.totalBeats, 1e-6)),

@@ -20,6 +20,8 @@ function run(cmdline, cwd = tmpdir()) {
   // 整串塞进去会被当成一个 argv 元素，CLI 侧报「未知命令」。
   return exec(process.execPath, [BIN, ...cmdline.split(' ').filter(Boolean)], {
     cwd,
+    // score list --json 会带全部内置谱的完整小节数据，谱库变大后默认 1MB 缓冲会爆
+    maxBuffer: 32 * 1024 * 1024,
     env: { ...process.env, MS_PO_STORE: join(dir, 'store.json') },
   });
 }
@@ -136,7 +138,7 @@ test('skill install --all：一次装全部 skill；与 name/--group 互斥', as
 test('setting：导航摆法经 CLI 往返（同一个 store），后端不校验页面是否存在', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'ms-po-nav-'));
   const env = { ...process.env, MS_PO_STORE: join(dir, 'store.json') };
-  const cli = (args) => exec(process.execPath, [BIN, ...args], { cwd: tmpdir(), env });
+  const cli = (args) => exec(process.execPath, [BIN, ...args], { cwd: tmpdir(), maxBuffer: 32 * 1024 * 1024, env });
 
   const get0 = JSON.parse((await cli(['setting', 'get', '--json'])).stdout);
   assert.deepEqual(
@@ -166,7 +168,7 @@ test('setting：导航摆法经 CLI 往返（同一个 store），后端不校�
 test('score：练习谱经 CLI 落盘 → 列出 → 删除（AI 识别结果的结构化数据闭环）', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'ms-po-score-'));
   const env = { ...process.env, MS_PO_STORE: join(dir, 'store.json') };
-  const cli = (args) => exec(process.execPath, [BIN, ...args], { cwd: dir, env });
+  const cli = (args) => exec(process.execPath, [BIN, ...args], { cwd: dir, maxBuffer: 32 * 1024 * 1024, env });
 
   // 内置示例开箱可用
   const list0 = JSON.parse((await cli(['score', 'list', '--json'])).stdout);

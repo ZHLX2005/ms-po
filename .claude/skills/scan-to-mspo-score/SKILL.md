@@ -69,11 +69,19 @@ node .claude\skills\scan-to-mspo-score\scripts\notelens-ocr.mjs "<页1>" "<页2>
 node .claude\skills\scan-to-mspo-score\scripts\import-to-mspo.mjs "<merged.musicxml>" --title "<谱名>" --id <stable-id> --bpm 62
 #    → 回报小节数 / 音数 / 调号 / bpm / 导出校验，并回读谱库确认真的写进去了
 
-# 3) 对着原图核对：升号个数、小节数、速度、首系统逐音
+# 3) 打进随包内置谱（用户长期习惯：本地开发的谱子一律进包当默认，不能只留在本机 store）
+node .claude\skills\scan-to-mspo-score\scripts\export-builtin.mjs
+#    → 把 ~/.ms-po/store.json 的 musicScores 全量合并进 assets/ms-po/builtin-scores.json
+#      （同 id 以 store 为准；新 id 追加）。提交时这个 JSON 必须一起 commit，部署后服务器才看得到。
+
+# 4) 对着原图核对：升号个数、小节数、速度、首系统逐音
 #    放大裁剪：powershell -File .claude\skills\scan-to-mspo-score\scripts\crop.ps1 -Src <图> -X .. -Y .. -W .. -H .. -S 6 -Name out.png
 #    逐音比对：谱库里是简谱级数——degree 是「从主音字母起」的序号，octave 层以主音那层为 0
 #              （换算规则见 references/mspo-score-format.md）
 ```
+
+> 注意：`crop.ps1` 在本机 GDI+ 读某些 CDN 下载的 JPEG 会报 Out of memory；
+> 改用 NoteLens 自带 Python + PIL 裁剪（`D:\app\NoteLens\runtime\python\python.exe`）。
 
 落盘**只走 HTTP API**：ms-po 的 store 是文件，CLI 进程与常驻服务各持一份内存，CLI 落的盘会被服务进程写回覆盖。
 
@@ -95,3 +103,5 @@ node .claude\skills\scan-to-mspo-score\scripts\import-to-mspo.mjs "<merged.music
 - 播放：谱面滚动 + 下落音符 + 琴键高亮。
 - 跟手：切到跟手模式弹一次——弹对才前进、弹错记错。
 - **没逐音核过的段落要写进回报**，别让人以为整首都对。
+- `assets/ms-po/builtin-scores.json` 已用 `export-builtin.mjs` 更新并随版本提交；
+  只落本机 store 不算完成——服务器 / 新机器要靠包里的内置谱看到这首歌。
