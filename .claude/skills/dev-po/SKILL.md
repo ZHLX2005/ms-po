@@ -64,6 +64,9 @@ description: ms-po 的开发者 skill（项目级，.claude/skills/dev-po）—�
 
 ## 约束
 
+- **用户的提问一律落成场景**：不要只在对话里文字回答。每个问题都做成 `questions/scenario-*.ts`
+  里一条 `visual: 'scenario'` 的条目（prose 拆概念 + 可操作的块），在 `#/musicqna` 置顶成宽卡；
+  单题只作为它的深入链接。既有内容是单题、但问题正好问到它时，仍然新建场景，不复用文字答复。
 - **加一个页面 = 新建两个文件**，不需要改任何全局文件：
   `src/web/frontend/routes/<名>.ts`（路由声明）+ `src/web/frontend/pages/<名>/index.tsx`（组件）。
   路由由 `import.meta.glob` 自动发现，路由 id 就是文件名。详见 `references/A01-加一个页面.md`。

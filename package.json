@@ -1,6 +1,6 @@
 {
   "name": "ms-po",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "一台 88 键钢琴承载全部乐理演示的本地学习工作台；npx ms-po serve 一条命令启动",
   "type": "module",
   "main": "./dist/index.js",
@@ -85,3 +85,4 @@
     "node": ">=18"
   }
 }
+

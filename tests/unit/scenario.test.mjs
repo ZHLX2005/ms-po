@@ -4,11 +4,16 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 const { scenarioQuestions } = await import('../../src/web/frontend/pages/musicqna/questions/scenarios.ts');
+const { fifthsScenario } = await import('../../src/web/frontend/pages/musicqna/questions/scenario-fifths.ts');
 const { QUESTIONS, findQuestion } = await import('../../src/web/frontend/pages/musicqna/questions/registry.ts');
+
+/** 所有场景题（三个源文件合起来）：新建场景只要登记进 registry 就自动被这些契约覆盖。 */
+const allScenarios = QUESTIONS.filter((q) => q.visual === 'scenario');
 
 test('场景题都在注册表里，且 visual / tags / blocks 合法', () => {
   assert.ok(scenarioQuestions.length >= 1);
-  for (const q of scenarioQuestions) {
+  assert.ok(allScenarios.length >= 4, `场景题应至少有 4 道，现有 ${allScenarios.length}`);
+  for (const q of allScenarios) {
     assert.ok(findQuestion(q.slug), `场景题 ${q.slug} 没有登记进 QUESTIONS`);
     assert.equal(q.visual, 'scenario');
     assert.ok(q.tags.includes('场景'), `${q.slug} 必须带「场景」标签`);
@@ -16,6 +21,17 @@ test('场景题都在注册表里，且 visual / tags / blocks 合法', () => {
     assert.ok((q.scenario?.blocks.length ?? 0) >= 4, `${q.slug} 至少要串 4 个块`);
   }
 });
+
+test('五度圈场景：先拆概念，再上 fifths 舞台，最后落到半音平移', () => {
+  assert.equal(fifthsScenario.length, 1);
+  const q = findQuestion('scenario-fifths');
+  assert.ok(q);
+  const kinds = q.scenario.blocks.map((b) => b.kind);
+  assert.deepEqual(kinds, ['prose', 'fifths', 'prose', 'prose', 'links']);
+  const titles = q.scenario.blocks.map((b) => b.title);
+  assert.equal(new Set(titles).size, titles.length, '块标题必须唯一，顶部索引与锚点都靠它');
+});
+
 
 test('调号场景覆盖：概念 → 15 个调号 → 谱号 → 线间 → 识别小测', () => {
   const q = findQuestion('scenario-key-chain');
@@ -29,7 +45,7 @@ test('调号场景覆盖：概念 → 15 个调号 → 谱号 → 线间 → 识
 });
 
 test('场景里的关联深链全部指向存在的题目', () => {
-  for (const q of scenarioQuestions) {
+  for (const q of allScenarios) {
     for (const block of q.scenario.blocks) {
       if (block.kind === 'links') {
         for (const item of block.items) {

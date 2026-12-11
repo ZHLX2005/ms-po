@@ -43,6 +43,8 @@ type Props = {
   onPickStep?: (step: number) => void;
   /** 调号：画在谱号后，并把被调号覆盖的临时记号省掉 */
   keySig?: KeySignature;
+  /** 高亮第几个升降号（0 起）：讲「这一格新加的是哪个」时用 */
+  keySigHot?: number;
   /** 拍号：上数 / 下数 */
   timeSig?: [number, number];
   /** 小节线所在的槽位 */
@@ -160,6 +162,7 @@ export default function StaffSVG({
   pickSteps,
   onPickStep,
   keySig,
+  keySigHot,
   timeSig,
   barlines,
 }: Props) {
@@ -185,7 +188,7 @@ export default function StaffSVG({
       </text>
 
       {sigSteps.map((step, i) => (
-        <text key={`sig-${step}-${i}`} x={104 + i * 10} y={yOf(step) + 5} className="staff-keysig">
+        <text key={`sig-${step}-${i}`} x={104 + i * 10} y={yOf(step) + 5} className={`staff-keysig${i === keySigHot ? ' hot' : ''}`}>
           {keySig?.type === 'flat' ? '♭' : '♯'}
         </text>
       ))}
