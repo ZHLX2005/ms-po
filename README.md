@@ -84,10 +84,11 @@ CDP_PORT=9333 npm run test:browser
 
 - `#/musicqna`：问题库，一屏看全所有题（搜索 + 标签过滤 + Cookbook 入口）。
 - `#/musicqna/<slug>`：直接打开某个概念，可收藏、可分享、可后退；未知 slug 回到问题库。
-- `#/musicqna/cookbook`：**文档站式**速查手册（键盘、五线谱、调号、场景、加题、CLI、排查）：
-  左侧多级目录树、中间 Markdown 正文（开源库 `marked` 渲染）、右侧本页目录，支持搜索与
-  `?doc=` 深链；音名可直接点响。没有引入 VitePress / Docusaurus 这类整站框架——它们会与
-  本项目的 HashRouter、底部钢琴坞冲突；目录 / 搜索 / 锚点是数据驱动的轻外壳，文档本身只加数据。
+- `#/musicqna/cookbook`：**文档站**速查手册（键盘、五线谱、调号、场景、加题、CLI、排查）。
+  用 [VitePress](https://vitepress.dev) 构建，正文就是 `docs/*.md`，导航只认 `docs/sidebar.json`
+  （配置驱动：加一篇 = 加一个 md + 在 sidebar 里挂一行）。面板这边只把整站 iframe 进来，
+  深链仍是 `?doc=<id>`，站内翻页会同步回地址栏；音名胶囊保留「点一下发声」。
+  单独调文档：`npm run docs:dev`（5173）；`npm run build` 会顺带构建并拷进 `dist/web/public/cookbook`。
 - 键盘绑定与钢琴设置沉在更内层的 `#/music-keys`（右上角 ⚙ 进入；旧的 `#/musicqna/settings` 会跳过来）。
 
 问题库页支持关键词搜索与标签 filter（音阶 / 和弦 / 音程 / 节奏 / 调性 / 音色 /
@@ -192,8 +193,9 @@ CDP_PORT=9333 npm run test:browser
 
 ## 已知限制
 
-- Cookbook 是 `marked` + 数据驱动轻外壳，不是完整文档框架：搜索是标题 / 正文子串匹配，
-  不做中文分词；要换主题或插件体系仍需自己扩 `DocLayout`。
+- Cookbook 的搜索是 VitePress 本地搜索（按页切片，不做中文分词），换主题 / 加插件改
+  `docs/.vitepress/theme` 与 `config.mts`，不再动 React 侧。
+- 文档站是独立构建的静态站，样式与面板各自一套 token；想让两边完全同步换肤要改两处。
 - 场景块 `prose / keySig / clef / staffRead / transpose / fifths / semitones / keyQuiz / roll / compare / links` 是预设枚举；
   新增交互类型要同时加 `ScenarioBlock` kind 与组件（`BlockBody` 的 `never` 守卫会在类型检查时提醒）。
 - `roll` / `compare` 块是静态引用，播放请打开对应单题；这样场景页不会和单题的播放引擎抢钢琴。
@@ -249,8 +251,9 @@ src/web/frontend/assets/music-stage.css  两个模块共用的版式（列表页
 src/web/frontend/pages/musicqna/
   index.tsx                            薄路由：问题库 ↔ 单题页 ↔ cookbook
   questions/                           QuestionSpec 注册表与 43 题
-  docs/                                Cookbook 文档树与 Markdown 渲染（marked）
-  components/                          QuestionIndex / QuestionStage / QuestionView / CookbookPage / stage/* / scenario/* / docs/*
+  docs/                                内联 Markdown 渲染（marked，场景块用）与类型
+  components/                          QuestionIndex / QuestionStage / QuestionView / CookbookPage / stage/* / scenario/*
+docs/                                  VitePress 文档站：*.md 正文 + sidebar.json 导航 + .vitepress 配置与主题（Note 音名组件）
 src/web/frontend/pages/music-practice/
   index.tsx                            薄路由：曲目库 ↔ 单曲目练习页
   useScores.ts                         两个页面共用的谱库读取

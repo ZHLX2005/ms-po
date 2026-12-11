@@ -61,7 +61,16 @@ const LOCAL_RULES = { rules: { ...FILE_SIZE.rules } };
 
 export default tseslint.config(
   {
-    ignores: ['dist/**', 'node_modules/**', 'coverage/**', 'src/web/frontend/public/**', '.tool/**'],
+    ignores: [
+      'dist/**',
+      'node_modules/**',
+      'coverage/**',
+      'src/web/frontend/public/**',
+      '.tool/**',
+      // VitePress 的构建产物与缓存（文档站，不是应用源码）
+      'docs/.vitepress/dist/**',
+      'docs/.vitepress/cache/**',
+    ],
   },
 
   // TS / TSX：typescript-eslint 推荐规则集

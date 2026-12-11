@@ -1,6 +1,6 @@
 {
   "name": "ms-po",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "一台 88 键钢琴承载全部乐理演示的本地学习工作台；npx ms-po serve 一条命令启动",
   "type": "module",
   "main": "./dist/index.js",
@@ -52,13 +52,15 @@
     "gen:actions": "node --import tsx scripts/gen-actions.mjs",
     "gen:api": "node --import tsx scripts/gen-api-client.mjs",
     "gen": "npm run gen:actions && npm run gen:api",
-    "build": "npm run gen && tsc -b tsconfig.node.json && vite build",
+    "build": "npm run gen && tsc -b tsconfig.node.json && vite build && npm run build:docs",
     "typecheck": "npm run gen && tsc -b tsconfig.node.json tsconfig.web.json",
     "lint": "eslint .",
     "test:smoke": "node tests/smoke.mjs",
     "test:unit": "node --import tsx --test tests/unit/*.test.mjs",
     "test:browser": "node scripts/browser-check.mjs && node scripts/browser-mobile.mjs",
-    "test": "npm run lint && npm run typecheck && npm run build && npm run test:smoke && npm run test:unit"
+    "test": "npm run lint && npm run typecheck && npm run build && npm run test:smoke && npm run test:unit",
+    "build:docs": "vitepress build docs && node scripts/copy-docs.mjs",
+    "docs:dev": "vitepress dev docs --port 5173"
   },
   "dependencies": {
     "lucide-react": "^1.75.0",
@@ -79,7 +81,8 @@
     "tsx": "^4.19.0",
     "typescript": "~5.9.0",
     "typescript-eslint": "^8.71.0",
-    "vite": "^6.0.0"
+    "vite": "^6.0.0",
+    "vitepress": "^1.6.4"
   },
   "engines": {
     "node": ">=18"

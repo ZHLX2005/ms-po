@@ -1,0 +1,77 @@
+[
+  {
+    "text": "开始使用",
+    "items": [
+      {
+        "text": "键盘与钢琴",
+        "link": "/keys",
+        "collapsed": false
+      },
+      {
+        "text": "声音与音色",
+        "link": "/sound",
+        "collapsed": false
+      }
+    ]
+  },
+  {
+    "text": "五线谱",
+    "items": [
+      {
+        "text": "谱表与谱号",
+        "link": "/staff-clefs",
+        "collapsed": false
+      },
+      {
+        "text": "调号",
+        "items": [
+          {
+            "text": "调号是什么",
+            "link": "/key-signature-basics",
+            "collapsed": false
+          },
+          {
+            "text": "15 个调号全表",
+            "link": "/key-signature-table",
+            "collapsed": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "text": "扩展这个工作台",
+    "items": [
+      {
+        "text": "用场景组合知识点",
+        "link": "/scenario",
+        "collapsed": false
+      },
+      {
+        "text": "新增一道单题",
+        "link": "/add",
+        "collapsed": false
+      },
+      {
+        "text": "加一份练习谱",
+        "link": "/score",
+        "collapsed": false
+      }
+    ]
+  },
+  {
+    "text": "命令与排查",
+    "items": [
+      {
+        "text": "CLI 与端口",
+        "link": "/cli",
+        "collapsed": false
+      },
+      {
+        "text": "排查清单",
+        "link": "/debug",
+        "collapsed": false
+      }
+    ]
+  }
+]

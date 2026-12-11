@@ -7,6 +7,18 @@
 - 条目按 Added / Changed / Deprecated / Removed / Fixed / Security 分组，没有的组不写
 - 只记对外可见的变更：CLI 命令行为、HTTP API、配置项、依赖与安全；内部重构不记
 
+## [0.11.0] - 2026-12-11
+
+### Changed
+
+- **Cookbook 换成 VitePress**：速查手册不再是一套手写的 markdown 外壳，正文落到 `docs/*.md`，
+  侧栏只认 `docs/sidebar.json`（配置驱动：加一篇 = 一个 md + 一行导航）。面板用 iframe 整屏嵌入
+  构建产物 `/cookbook/`，`?doc=<id>` 深链保留，站内翻页通过 `postMessage` 同步回地址栏。
+  音名胶囊（`<Note m="60" />`）在文档站里自己发声，键帽、表格、代码块、本页目录、本地搜索都由框架提供。
+- 构建链路：`npm run build` 追加 `vitepress build docs` 并把产物拷进 `dist/web/public/cookbook`；
+  新增 `npm run docs:dev`（5173）单独调文档。
+- 静态服务支持目录索引：`/cookbook/` 这类以 `/` 结尾的路径回落到目录里的 `index.html`。
+
 ## [0.10.0] - 2026-12-11
 
 ### Added

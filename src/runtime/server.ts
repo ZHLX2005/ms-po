@@ -66,7 +66,9 @@ export class PanelServer {
   }
 
   private async serveStatic(pathname: string, res: ServerResponse): Promise<void> {
-    const rel = pathname === '/' ? 'index.html' : decodeURIComponent(pathname).replace(/^\/+/, '');
+    // 目录式 URL（/cookbook/）交给目录里的 index.html：VitePress 构建出来的站点就是这么进的
+    const raw = pathname === '/' ? 'index.html' : decodeURIComponent(pathname).replace(/^\/+/, '');
+    const rel = raw.endsWith('/') ? raw + 'index.html' : raw;
     const file = resolve(PUBLIC_DIR, rel);
 
     // 越界校验：解析成绝对路径后必须仍落在 PUBLIC_DIR 内。

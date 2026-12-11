@@ -1,0 +1,90 @@
+/* 文档站皮肤：只覆盖 VitePress 的设计变量，让速查手册和面板同一种气质（纸 + 墨 + 陶土）。 */
+
+:root {
+  --vp-c-brand-1: #a4552f;
+  --vp-c-brand-2: #8d4726;
+  --vp-c-brand-3: #7a3d20;
+  --vp-c-brand-soft: rgba(164, 85, 47, 0.12);
+
+  --vp-c-bg: #fdfcfa;
+  --vp-c-bg-alt: #f6f3ee;
+  --vp-c-bg-soft: #f6f3ee;
+  --vp-c-divider: #e6e1d8;
+  --vp-c-text-1: #1d1a17;
+  --vp-c-text-2: #5b544c;
+
+  --vp-font-family-base: system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+  --vp-sidebar-width: 252px;
+}
+
+.dark {
+  --vp-c-brand-1: #d08a5f;
+  --vp-c-brand-2: #c07a50;
+  --vp-c-brand-3: #a9653f;
+  --vp-c-bg: #14120f;
+  --vp-c-bg-alt: #1b1815;
+  --vp-c-bg-soft: #1b1815;
+  --vp-c-divider: #2b2621;
+  --vp-c-text-1: #ece7df;
+  --vp-c-text-2: #a49c91;
+}
+
+/* 音名胶囊 */
+.note-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 20px;
+  padding: 0 6px;
+  margin: 0 1px;
+  font: inherit;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--vp-c-brand-1);
+  background: var(--vp-c-brand-soft);
+  border: 0;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background 0.12s, transform 0.08s;
+}
+
+.note-chip:hover {
+  background: var(--vp-c-brand-1);
+  color: #fff;
+}
+
+.note-chip:active {
+  transform: translateY(1px);
+}
+
+/* kbd 跟面板里的键帽一致：矮、浅、带内阴影 */
+.vp-doc kbd {
+  display: inline-block;
+  min-width: 18px;
+  padding: 1px 5px;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  line-height: 16px;
+  text-align: center;
+  color: var(--vp-c-text-1);
+  background: var(--vp-c-bg-alt);
+  border-bottom: 1px solid var(--vp-c-divider);
+  border-radius: 4px;
+}
+
+/* 表格别太挤：速查表行多，行高给足 */
+.vp-doc table {
+  display: table;
+  width: 100%;
+}
+
+.vp-doc tr {
+  background: transparent;
+}
+
+.vp-doc th,
+.vp-doc td {
+  padding: 6px 12px;
+}

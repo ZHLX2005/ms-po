@@ -89,26 +89,33 @@ export default function QuestionStage({ question, cookbook }: { question?: Quest
     <div className="lab-page">
       <InnerTop backTo="/musicqna" backLabel="问题库" keysFrom={pathname} />
 
-      <main className="lab-main">
-        <section className="lab-work">
-          {cookbook ? <CookbookPage api={stageApi} /> : question ? <QuestionView question={question} api={stageApi} /> : null}
-        </section>
-      </main>
+      {cookbook ? (
+        // 手册是独立文档站（VitePress），整屏交给它——不是一题一页，也就不挂钢琴
+        <main className="cb-main">
+          <CookbookPage />
+        </main>
+      ) : (
+        <main className="lab-main">
+          <section className="lab-work">{question ? <QuestionView question={question} api={stageApi} /> : null}</section>
+        </main>
+      )}
 
-      <PianoDock
-        marks={marks}
-        pressed={pressed}
-        onDown={down}
-        onUp={up}
-        keyboard={keyboard}
-        timbre={timbre}
-        setTimbre={setTimbre}
-        volume={volume}
-        setVolume={(v) => {
-          setVolume(v);
-          synth.setVolume(v);
-        }}
-      />
+      {cookbook ? null : (
+        <PianoDock
+          marks={marks}
+          pressed={pressed}
+          onDown={down}
+          onUp={up}
+          keyboard={keyboard}
+          timbre={timbre}
+          setTimbre={setTimbre}
+          volume={volume}
+          setVolume={(v) => {
+            setVolume(v);
+            synth.setVolume(v);
+          }}
+        />
+      )}
     </div>
   );
 }
