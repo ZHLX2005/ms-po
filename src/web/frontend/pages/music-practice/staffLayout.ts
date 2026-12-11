@@ -16,7 +16,7 @@ export const PER_SYSTEM = 4;
 /** 一小节至少这么宽（SVG 单位 ≈ CSS px），再窄就换行——宽屏一行能排更多小节，谱面就不用那么高。 */
 export const MIN_MEASURE_W = 168;
 export const MAX_PER_SYSTEM = 8;
-const STEM = 34;
+const STEM = 30;
 const MIN_STEM = 30;
 const SECOND_BEAM = 7;
 const STEM_OFF = 6.6;
@@ -47,21 +47,34 @@ export function headWidth(tl: PracticeTimeline, staves: number): number {
   return HEAD_W + (staves === 2 ? 14 : 0) + Math.max(0, n - 4) * 11;
 }
 
-/** 这个宽度下一行能排几个小节：4–8 之间，且尽量不让最后一行只剩 1 小节。 */
+/** 一小节里最密的发声点数：十六分密集的谱子，一小节要更宽，否则符头会挤成一团。 */
+export function onsetsPerMeasure(tl: PracticeTimeline): number {
+  let densest = 0;
+  for (const m of tl.measures) {
+    const beats = new Set(m.events.filter((e) => !e.rest).map((e) => Math.round(e.beat * 8)));
+    densest = Math.max(densest, beats.size);
+  }
+  return densest;
+}
+
+/** 这个宽度下一行能排几个小节：先按最密小节的发声点数定最小节宽，再取整到 2–8。 */
 export function perSystemFor(tl: PracticeTimeline, width: number): number {
   const staves = tl.clef === 'grand' ? 2 : 1;
-  const fit = Math.floor((width - headWidth(tl, staves) - RIGHT_PAD) / MIN_MEASURE_W);
-  let p = Math.min(MAX_PER_SYSTEM, Math.max(PER_SYSTEM, fit));
+  const minW = Math.max(MIN_MEASURE_W, onsetsPerMeasure(tl) * MIN_GAP + 28);
+  const fit = Math.floor((width - headWidth(tl, staves) - RIGHT_PAD) / minW);
+  let p = Math.min(MAX_PER_SYSTEM, Math.max(2, fit));
   const n = tl.measures.length;
-  while (p > PER_SYSTEM && n % p === 1) p--;
+  while (p > 2 && n % p === 1) p--;
   return p;
 }
 
 /** 整首谱子分行：每行按宽度排 4–8 小节，行内按拍定位；十六分挤在一起时往右让。 */
 export function buildLayout(tl: PracticeTimeline, opts?: { width?: number; perSystem?: number }): Layout {
-  const width = opts?.width && opts.width > 320 ? opts.width : W;
+  // 窄屏不再硬挤：谱面按至少 760 单位排版，容器更窄就整体缩小（同 PDF），
+  // 否则十六分密集的谱子会把音符挤出小节线外。
+  const width = Math.max(760, opts?.width && opts.width > 320 ? opts.width : W);
   const staves = tl.clef === 'grand' ? 2 : 1;
-  const sysH = STAFF_TOP + (staves - 1) * STAFF_STEP + 4 * LINE_GAP + 34;
+  const sysH = STAFF_TOP + (staves - 1) * STAFF_STEP + 4 * LINE_GAP + 52;
   const left = staves === 2 ? 20 : 6;
   const headW = headWidth(tl, staves);
   const perSystem = opts?.perSystem ?? (opts?.width ? perSystemFor(tl, width) : PER_SYSTEM);
@@ -237,7 +250,12 @@ export function beamGeom(group: BeamGroup, sysTop: number): BeamGeom {
   const x0 = glyphs[0]!.x;
   const x1 = glyphs[glyphs.length - 1]!.x;
   const span = Math.max(1, x1 - x0);
-  const raw = (x: number) => ideal[0]! + ((ideal[ideal.length - 1]! - ideal[0]!) * (x - x0)) / span;
+  // 梁的斜率要收着走：完全跟着首尾音会画出大斜杠（谱面看着很乱）。
+  // 真谱的梁最多斜一个多线距，这里按跨度封顶，再靠 shift 把每个符干撑够长。
+  const rawDelta = ideal[ideal.length - 1]! - ideal[0]!;
+  const maxDelta = span * 0.18;
+  const delta = Math.max(-maxDelta, Math.min(maxDelta, rawDelta));
+  const raw = (x: number) => ideal[0]! + (delta * (x - x0)) / span;
   let shift = 0;
   glyphs.forEach((g, i) => {
     const need = stemDown ? raw(g.x) - heads[i]! : heads[i]! - raw(g.x);
