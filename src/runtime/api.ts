@@ -11,6 +11,9 @@ import type { ZodBoundAction } from './action-decorator.js';
 import { toErrorPayload, httpStatusOf, CODES } from '../core/errors/index.js';
 import type { ErrorCode } from '../core/errors/index.js';
 import type { CompiledRoute } from './spec.js';
+import { MiddlewareStack, tokenOf, type ActionCall } from './middleware.js';
+import { authMiddleware } from '../modules/platform/auth-middleware.js';
+import { authGuard } from '../modules/platform/auth-guard.js';
 
 interface RouteEntry {
   action: ZodBoundAction;
@@ -55,8 +58,12 @@ export function sendJson(res: ServerResponse, status: number, obj: unknown): voi
 
 export class ApiRouter {
   private readonly routes: RouteEntry[];
+  /** 横切关注点（鉴权 / 限流 / 审计）挂在这里，action 签名保持干净。 */
+  readonly middleware = new MiddlewareStack();
 
-  constructor(actions: readonly ZodBoundAction[]) {
+  constructor(actions: readonly ZodBoundAction[], stack?: MiddlewareStack) {
+    if (stack) this.middleware = stack;
+    else this.middleware.use(authMiddleware);
     this.routes = actions
       .filter((a) => a.http)
       .map((action) => ({
@@ -110,7 +117,20 @@ export class ApiRouter {
           }
         }
         const parsed = parseInput(action.input, raw, usage);
-        const data = await action.run(parsed);
+        // 中间件链：入参已校验、action 还没跑——鉴权在这一层，action 自己不用关心 req。
+        const token = tokenOf(req.headers);
+        const call: ActionCall = {
+          channel: 'http',
+          action,
+          input: parsed,
+          method,
+          path: url.pathname,
+          headers: req.headers,
+          token,
+        };
+        const data = await authGuard.runWithToken(token, () =>
+          this.middleware.run(call, () => Promise.resolve(action.run(parsed))),
+        );
         sendJson(res, 200, { ok: true, data });
       } catch (err) {
         // 错误码 → HTTP 状态只在这一处映射（core/errors 提供表）

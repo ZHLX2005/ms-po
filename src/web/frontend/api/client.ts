@@ -5,6 +5,37 @@
 // 而不是像改造前那样只能对错误文案做字符串匹配。
 const DEFAULT_TIMEOUT_MS = 30000;
 
+// 令牌放 localStorage：刷新页面不用重新输口令；退出登录只清这一项。
+// 键名带应用前缀，同域下若还有别的面板不会互相踩。
+const TOKEN_KEY = 'ms-po.token';
+
+export function getToken(): string | null {
+  try {
+    return localStorage.getItem(TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setToken(token: string): void {
+  try {
+    localStorage.setItem(TOKEN_KEY, token);
+  } catch {
+    /* 隐私模式下写不进去就退化成「本次会话有效」，不阻断登录 */
+  }
+}
+
+export function clearToken(): void {
+  try {
+    localStorage.removeItem(TOKEN_KEY);
+  } catch {
+    /* 同上 */
+  }
+}
+
+/** 令牌失效时广播：登录门监听它，把界面切回口令框。 */
+export const UNAUTHORIZED_EVENT = 'ms-po:unauthorized';
+
 export interface ApiOptions {
   method?: string;
   body?: unknown;
@@ -25,9 +56,13 @@ export async function api<T = unknown>(path: string, opts: ApiOptions = {}): Pro
   const timer = setTimeout(() => ctrl.abort(), opts.timeoutMs || DEFAULT_TIMEOUT_MS);
 
   try {
+    const token = getToken();
+    const headers: Record<string, string> = {};
+    if (opts.body !== undefined) headers['content-type'] = 'application/json';
+    if (token) headers['x-ms-po-token'] = token;
     const res = await fetch(path, {
       method: opts.method || 'GET',
-      headers: opts.body !== undefined ? { 'content-type': 'application/json' } : undefined,
+      headers: Object.keys(headers).length ? headers : undefined,
       body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
       signal: ctrl.signal,
     });
@@ -38,6 +73,11 @@ export async function api<T = unknown>(path: string, opts: ApiOptions = {}): Pro
       throw new ApiError(`HTTP ${res.status}`);
     }
     if (!json.ok) {
+      // 401 一律当「票过期了」处理：清掉本地令牌 + 广播，登录门接管
+      if (res.status === 401 || json.code === 'UNAUTHORIZED') {
+        clearToken();
+        window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
+      }
       const err = new ApiError(json.error || '请求失败');
       err.code = json.code;
       err.details = json.details;

@@ -3,6 +3,7 @@
 //   - 读：默认值 + store 覆盖层（同 id 以 store 为准），坏条目直接跳过而不是让整页崩；
 //   - 写：先 zod 校验（契约在 schemas.ts），再算一遍「时值是否对得上拍号」这类
 //     只能靠语义判断的问题，作为 warnings 返回——AI 落盘的数据宁可提示也不要拒收。
+import { readFileSync } from 'node:fs';
 import { newId, type StoreState } from '../../core/store.js';
 import { PRACTICE_SCORE_DEFAULTS } from './scores-default.js';
 import { practiceScoreSchema, type PracticeEvent, type PracticeScore } from './schemas.js';
@@ -13,6 +14,36 @@ export const MUSIC_SCORES_KEY = 'musicScores';
  * 直到有人用同一个 id 重新落盘（save 会把它从这张表里拿掉）。
  */
 export const MUSIC_SCORES_REMOVED_KEY = 'musicScoresRemoved';
+
+/**
+ * 随包发布的谱库（assets/ms-po/builtin-scores.json）。
+ *
+ * 存在的理由：新机器 / 新服务器 `npx ms-po serve` 起来就是空的，什么都练不了；
+ * 把这些谱打进包里，部署完刷新页面就有东西可弹。store 里的同 id 记录仍然优先，
+ * 所以用户改过的版本不会被覆盖。
+ *
+ * 放 JSON 而不是 TS 常量：这批谱有 80 万字符，塞进 .ts 会撞 eslint 的 max-file-chars，
+ * 也会让 tsc 每次多编译一大坨字面量。读一次缓存住，list 走内存。
+ */
+let builtinCache: PracticeScore[] | null = null;
+
+export function builtinScores(): PracticeScore[] {
+  if (builtinCache) return builtinCache;
+  const out: PracticeScore[] = [];
+  try {
+    // src 与 dist 到包根都是三层（<root>/{src,dist}/modules/music-practice/）
+    const raw = readFileSync(new URL('../../../assets/ms-po/builtin-scores.json', import.meta.url), 'utf8');
+    const list = JSON.parse(raw) as unknown[];
+    for (const item of list) {
+      const parsed = practiceScoreSchema.safeParse(item);
+      if (parsed.success && parsed.data.id) out.push(parsed.data);
+    }
+  } catch {
+    // 包里没带 assets（例如只 copy 了 dist）也不该让练习模块整体失败
+  }
+  builtinCache = out;
+  return out;
+}
 
 /** store 里用户 / agent 落盘的练习谱（坏条目跳过）。 */
 export function storedScores(state: StoreState): PracticeScore[] {
@@ -38,8 +69,16 @@ export function mergedScores(state: StoreState): PracticeScore[] {
   const removed = new Set(removedScoreIds(state));
   const stored = storedScores(state).filter((s) => !removed.has(s.id!));
   const byId = new Map(stored.map((s) => [s.id!, s]));
-  const out: PracticeScore[] = PRACTICE_SCORE_DEFAULTS.map((d) => byId.get(d.id!) ?? d).filter((d) => !removed.has(d.id!));
-  const known = new Set(PRACTICE_SCORE_DEFAULTS.map((d) => d.id!));
+  // 两层内置：代码里的教学示例 + 随包发布的谱库（后者同 id 时胜出）
+  const defaults: PracticeScore[] = [...PRACTICE_SCORE_DEFAULTS];
+  const known = new Set(defaults.map((d) => d.id!));
+  for (const b of builtinScores()) {
+    if (!known.has(b.id!)) {
+      defaults.push(b);
+      known.add(b.id!);
+    }
+  }
+  const out: PracticeScore[] = defaults.map((d) => byId.get(d.id!) ?? d).filter((d) => !removed.has(d.id!));
   for (const s of stored) if (!known.has(s.id!)) out.push(s);
   return out;
 }

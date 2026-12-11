@@ -25,6 +25,22 @@ npx ms-po serve
 部署到服务器 / 想让局域网访问：`npx ms-po serve --host 0.0.0.0`（监听地址默认 `127.0.0.1`，
 只在本机可用；跨站防护对同源请求放行，所以 `--host` 后从别的机器打开页面也能正常调接口）。
 
+**一定要带口令**：`npx ms-po serve --host 0.0.0.0 --password 你的口令`，或者先 `export MS_PO_PASSWORD=…`。
+绑 `0.0.0.0` 却没给口令时会**随机生成一个并打印在启动日志里**（不会裸奔）。
+面板第一次打开是口令页，输对了换一个 7 天有效的令牌（`ms1.<到期>.<签名>`），之后请求带
+`x-ms-po-token` 或 `authorization: Bearer`。想给 curl / agent 直接换票：
+
+```bash
+curl -s -X POST http://127.0.0.1:7654/api/auth/login \
+  -H 'content-type: application/json' -d '{"password":"你的口令"}'
+# → {"ok":true,"data":{"token":"ms1.…","expiresAt":…,"ttlDays":7}}
+```
+
+只绑回环、又没设口令时鉴权整个关闭——本机点开即用，不打扰。
+
+谱库随包带了一份（`assets/ms-po/builtin-scores.json`：《唯一》《我用什么把你留住》等），
+新机器 / 新服务器第一次启动就有东西可练，store 里同 id 的记录优先覆盖它。
+
 本地开发：
 
 ```bash

@@ -46,6 +46,11 @@ export interface ActionMeta {
   args?: readonly string[];
   /** 输入 schema：CLI 与 HTTP 共用的真相源（运行时校验 + 归一化的依据）。 */
   input: ZodType;
+  /**
+   * 访问级别：缺省 = 需要登录（若 serve 配了密码）；'public' = 鉴权中间件放行。
+   * 只对 HTTP 通道有意义——CLI 是本机调用，不经过中间件。
+   */
+  access?: 'public';
   // 出参没有 schema：**实现即契约**——apiclient 的返回类型从 action 类的方法签名
   // 推断（codegen type-only 引类），同一信息只声明一次。
   /** CLI 人读渲染（面板不用——面板拿 data 走 JSON）。 */
@@ -100,6 +105,7 @@ export interface ZodBoundAction extends BoundAction {
   /** 逐字段说明（收集时用 describeInput 算好一次，CLI/HTTP/usage/codegen 共用） */
   fields: FieldDesc[];
   input: ZodType;
+  access?: 'public';
   /** 绑定的 action 类名（codegen 按它从清单 type-only 引类）；tsc 编译后类名不变形（无压缩）。 */
   className: string;
   /** 类上的方法名（= 装饰的属性名）。 */
@@ -153,6 +159,7 @@ export function zodActionsOf(instance: object): ZodBoundAction[] {
       method: name,
       fields,
       input: meta.input,
+      access: meta.access,
       render: meta.render,
       run: (ctx: unknown) => (method as (i: unknown) => unknown).call(instance, ctx),
     });

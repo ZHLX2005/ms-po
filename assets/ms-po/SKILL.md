@@ -23,6 +23,14 @@ node bin/po.mjs serve            # 开发期：npm run dev（前端 7655 代理�
 # 部署到服务器 / 局域网访问：监听 0.0.0.0（页面的同源请求照常可用）
 node bin/po.mjs serve --host 0.0.0.0 --port 7654 --no-open
 
+# 公网部署必须给口令（不给会随机生成并打印在启动日志里）
+node bin/po.mjs serve --host 0.0.0.0 --port 7654 --password 换成你的口令 --no-open
+
+# 用口令换令牌（curl / agent 用；面板登录页走同一个接口）
+curl -s -X POST http://127.0.0.1:7654/api/auth/login \
+  -H 'content-type: application/json' -d '{"password":"你的口令"}'
+# 之后请求带：authorization: Bearer ms1.…  或  x-ms-po-token: ms1.…
+
 # 查看全部命令与 HTTP 路由对照
 node bin/po.mjs routes
 
@@ -168,7 +176,9 @@ HTTP 等价 `GET / POST /api/music-practice/scores`、`DELETE`（带 id）。同
 
 ## 典型会话
 
-1. 用户要求启动面板 → `serve`，确认 http://127.0.0.1:7654 可访问。
+1. 用户要求启动面板 → `serve`，确认 http://127.0.0.1:7654 可访问；
+   要给别人 / 公网访问就 `--host 0.0.0.0 --password <口令>`（没给口令会自动生成并打印），
+   之后所有 `curl` 都要带 `x-ms-po-token`（先 `auth login` 换票）。
 2. 用户问「有哪些接口/命令」→ `routes`。
 3. 用户要新增一个乐理概念 → 在 `questions/` 写 `QuestionSpec` + 注册表登记，
    跑 `npm run typecheck && npm run lint && npm test`；要验真实交互时，

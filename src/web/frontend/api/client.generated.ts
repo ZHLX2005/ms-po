@@ -20,6 +20,9 @@ import type {
   musicqnaContentSetInput,
 } from '../../../modules/musicqna/schemas.js';
 import type {
+  platformAuthLoginInput,
+} from '../../../modules/platform/schemas.js';
+import type {
   skillGetInput,
   skillInstallInput,
 } from '../../../modules/skill/schemas.js';
@@ -43,6 +46,10 @@ import type {
   ContentSetAction,
 } from '../../../modules/musicqna/actions/_manifest.generated.js';
 import type {
+  AuthLoginAction,
+  AuthStateAction,
+} from '../../../modules/platform/actions/_manifest.generated.js';
+import type {
   InstallAction,
   SkillGetAction,
   SkillGroupsAction,
@@ -55,6 +62,10 @@ export interface Transport {
 }
 
 export interface ApiClient {
+/** 用 serve 启动时设置的密码换一个令牌（后续请求带 authorization: Bearer <token>） */
+  login(input: z.input<typeof platformAuthLoginInput>): Promise<Awaited<ReturnType<InstanceType<typeof AuthLoginAction>['login']>>>;
+/** 查看面板是否需要登录、当前令牌是否有效 */
+  state(): Promise<Awaited<ReturnType<InstanceType<typeof AuthStateAction>['state']>>>;
 /** 一次取齐面板启动所需的全部上下文 */
   bootstrap(): Promise<Awaited<ReturnType<InstanceType<typeof BootstrapAction>['bootstrap']>>>;
 /** 读取全部设置（含头部导航分组 / 隐藏 / 平铺顺序） */
@@ -93,6 +104,18 @@ export interface ApiClient {
 
 export function createApiClient(transport: Transport): ApiClient {
   return {
+    // action: platform.auth.login
+    async login(input: z.input<typeof platformAuthLoginInput>) {
+      const inp = input ?? ({} as z.input<typeof platformAuthLoginInput>);
+      const path = `/api/auth/login`;
+      const body = { "password": inp["password"] };
+      return (await transport.request("POST", path, body)) as Awaited<ReturnType<InstanceType<typeof AuthLoginAction>['login']>>;
+    },
+    // action: platform.auth.state
+    async state() {
+      const path = `/api/auth/state`;
+      return (await transport.request("GET", path)) as Awaited<ReturnType<InstanceType<typeof AuthStateAction>['state']>>;
+    },
     // action: home.bootstrap
     async bootstrap() {
       const path = `/api/bootstrap`;

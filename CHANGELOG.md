@@ -7,6 +7,28 @@
 - 条目按 Added / Changed / Deprecated / Removed / Fixed / Security 分组，没有的组不写
 - 只记对外可见的变更：CLI 命令行为、HTTP API、配置项、依赖与安全；内部重构不记
 
+## [0.10.0] - 2026-12-11
+
+### Added
+
+- **访问口令 / 登录门**：`serve --password <口令>`（或环境变量 `MS_PO_PASSWORD`）开启鉴权。
+  绑 `0.0.0.0` 且没给口令时自动生成一个随机口令并打印，公网部署不会再裸奔。
+  面板打开先是口令页，`POST /api/auth/login` 换 7 天令牌（`ms1.<到期>.<HMAC>`），
+  之后请求带 `x-ms-po-token` 或 `authorization: Bearer`；令牌失效自动退回登录框。
+  只绑 `127.0.0.1` 且没设口令时鉴权关闭，本机用法不变。
+- **action 中间件**：HTTP 通道在「入参校验后、action 执行前」跑一条责任链
+  （`src/runtime/middleware.ts`），鉴权是第一条。action 用 `access: 'public'` 声明免鉴权，
+  不再靠路径白名单。CLI 不经过中间件——本机命令不受影响。
+- `platform.auth.login` / `platform.auth.state` 两条 action（CLI `ms-po auth login/state`，
+  HTTP `POST /api/auth/login`、`GET /api/auth/state`），Web 与 CLI 共用同一套口令。
+- **谱库随包发布**：`assets/ms-po/builtin-scores.json`（《唯一》15 小节、《我用什么把你留住》、
+  爱乐之城两首等 6 首）。新机器 / 新服务器第一次启动曲目库就有东西可练；
+  store 里同 id 的记录优先，用户改过的版本不会被覆盖，删掉的仍走 `musicScoresRemoved`。
+
+### Security
+
+- 口令与令牌签名都用常量时间比对；同一来源 60 秒内错 8 次即暂时拒绝，错一次延迟 400ms。
+
 ## [0.9.2] - 2026-12-11
 
 ### Added

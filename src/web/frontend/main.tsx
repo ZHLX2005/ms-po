@@ -7,21 +7,25 @@ import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router-dom';
 import { router } from './app/router.js';
 import { StoreProvider } from './store.js';
+import { AuthGate } from './auth/AuthGate.js';
 import { ToastProvider } from './components/ui/index.js';
 import './assets/tokens.css';
 import './assets/base.css';
 import './assets/shells.css';
 import './assets/features.css';
+import './assets/auth.css';
 
 const rootEl = document.getElementById('root');
 if (!rootEl) throw new Error('缺少 #root 挂载点');
 
 createRoot(rootEl).render(
   <StrictMode>
-    <StoreProvider>
-      <ToastProvider>
-        <RouterProvider router={router} />
-      </ToastProvider>
-    </StoreProvider>
+    <AuthGate>
+      <StoreProvider>
+        <ToastProvider>
+          <RouterProvider router={router} />
+        </ToastProvider>
+      </StoreProvider>
+    </AuthGate>
   </StrictMode>,
 );

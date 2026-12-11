@@ -23,6 +23,7 @@ export const CODES = {
   NOT_FOUND: 'NOT_FOUND', // 目标不存在
   CONFLICT: 'CONFLICT', // 状态冲突，需调用方决策
   BLOCKED: 'BLOCKED', // 业务规则主动阻止
+  UNAUTHORIZED: 'UNAUTHORIZED', // 没登录 / 令牌过期 / 密码不对
   EXTERNAL: 'EXTERNAL', // 外部命令（git / gh）失败
   SPEC_ERROR: 'SPEC_ERROR', // action 声明本身有误（写错了，不是用户输入错）
   INTERNAL: 'INTERNAL', // 兜底
@@ -37,6 +38,7 @@ const HTTP_STATUS: Record<ErrorCode, number> = {
   [CODES.NOT_FOUND]: 404,
   [CODES.CONFLICT]: 409,
   [CODES.BLOCKED]: 409,
+  [CODES.UNAUTHORIZED]: 401,
   [CODES.EXTERNAL]: 502,
   [CODES.SPEC_ERROR]: 500, // 声明写错是开发者的错，不是调用方的错
   [CODES.INTERNAL]: 500,
@@ -48,6 +50,7 @@ const EXIT_CODE: Record<ErrorCode, number> = {
   [CODES.NOT_FOUND]: 1,
   [CODES.CONFLICT]: 1,
   [CODES.BLOCKED]: 1,
+  [CODES.UNAUTHORIZED]: 1,
   [CODES.EXTERNAL]: 1,
   [CODES.SPEC_ERROR]: 1,
   [CODES.INTERNAL]: 1,
@@ -102,6 +105,8 @@ export const blocked = (message: string, details?: unknown) =>
   new NxError(CODES.BLOCKED, message, details);
 export const external = (message: string, details?: unknown) =>
   new NxError(CODES.EXTERNAL, message, details);
+export const unauthorized = (message: string, details?: unknown) =>
+  new NxError(CODES.UNAUTHORIZED, message, details);
 
 // action 声明写错了（不是用户输入错）。
 // 由 core 抛出、spec.js 调用——这正是把它放在 core 的原因：spec 是 runtime 层，

@@ -1,0 +1,95 @@
+/* 登录门（AuthGate）。纸 + 五线 + 陶土色出错提示，和面板同一套 token，不引入新色值。 */
+
+.ag-blank {
+  min-height: 100vh;
+  background: var(--paper);
+}
+
+.ag-wrap {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: var(--paper);
+  padding: 32px 20px;
+}
+
+.ag-card {
+  width: 100%;
+  max-width: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ag-mark {
+  font-size: 13px;
+  letter-spacing: 0.16em;
+  text-transform: lowercase;
+  color: var(--mid);
+}
+
+/* 五条细线：谱表 = 这个应用的图腾，比放个 logo 更贴题 */
+.ag-staff {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 2px 0 18px;
+}
+
+.ag-staff span {
+  height: 1px;
+  background: var(--soft-2);
+}
+
+.ag-staff span:nth-child(3) {
+  background: var(--mid);
+}
+
+.ag-label {
+  font-size: var(--fs-small);
+  color: var(--mid);
+}
+
+.ag-input {
+  height: 36px;
+  width: 100%;
+  padding: 0 10px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--soft);
+  border: 0;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-relief-inset);
+  outline: none;
+  letter-spacing: 0.08em;
+}
+
+.ag-input:focus {
+  box-shadow: var(--shadow-relief-inset), 0 0 0 1px var(--mid) inset;
+}
+
+.ag-error {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--bad);
+}
+
+.ag-submit {
+  margin-top: 6px;
+  width: 100%;
+  justify-content: center;
+  height: 34px;
+}
+
+.ag-hint {
+  margin: 14px 0 0;
+  font-size: var(--fs-small);
+  line-height: 1.6;
+  color: var(--mid);
+}
+
+.ag-hint code {
+  font-size: var(--fs-small);
+  color: var(--ink);
+}

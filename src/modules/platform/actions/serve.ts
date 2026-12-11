@@ -5,6 +5,7 @@
 // NX_SERVE_NO_OPEN=1 可全局关掉。
 import { z } from 'zod';
 import { readFileSync } from 'node:fs';
+import { randomBytes } from 'node:crypto';
 import { action } from '../../../runtime/action-decorator.js';
 import { ActionBase } from '../../../runtime/action-base.js';
 import { APP_NAME, DEFAULT_PORT, storePathFromEnv } from '../../../core/paths.js';
@@ -16,6 +17,7 @@ const VERSION = (
 const serveInput = z.object({
   port: z.number().optional(),
   host: z.string().optional(),
+  password: z.string().optional(),
   'no-open': z.boolean().optional(),
 });
 
@@ -24,7 +26,7 @@ export class ServeAction extends ActionBase {
     id: 'serve',
     cli: ['serve'],
     summary:
-      '启动 Web 面板（默认 :7654、只听 127.0.0.1；--port N 改端口；--host 0.0.0.0 让局域网/服务器访问；--no-open 不开浏览器；端口上已是本面板则直接打开它；NX_SERVE_NO_OPEN=1 全局不开浏览器）',
+      '启动 Web 面板（默认 :7654、只听 127.0.0.1；--port N 改端口；--host 0.0.0.0 让局域网/服务器访问；--password 设置访问口令，绑 0.0.0.0 且没给密码时会自动生成并打印；--no-open 不开浏览器；端口上已是本面板则直接打开它；NX_SERVE_NO_OPEN=1 全局不开浏览器）',
     input: serveInput,
   })
   async serve(ctx: z.output<typeof serveInput>): Promise<never> {
@@ -41,6 +43,13 @@ export class ServeAction extends ActionBase {
     const desiredPort = ctx.port || DEFAULT_PORT;
     // --no-open 与 NX_SERVE_NO_OPEN 都看这里：后者是所有 nx-xx 项目共享的开关
     const canOpen = autoOpenEnabled(ctx['no-open'] === true);
+
+    // 口令：显式 --password > 环境变量 > （绑 0.0.0.0 时）随机生成。
+    // 公网可及的口令框绝不能留空——忘了加参数也照样是关着的。
+    const { authGuard } = await import('../auth-guard.js');
+    const given = (ctx.password || process.env.MS_PO_PASSWORD || '').trim();
+    const generated = !given && wildcard ? randomBytes(9).toString('base64url') : '';
+    authGuard.configure(given || generated || undefined);
 
     let server: Awaited<ReturnType<typeof startServer>>;
     try {
@@ -75,6 +84,13 @@ export class ServeAction extends ActionBase {
     console.log(`面板:   ${addr}`);
     if (wildcard) console.log(`监听:   ${host}:${actualPort}（0.0.0.0 = 局域网 / 服务器可以访问）`);
     console.log(`存储:   ${storePathFromEnv()}`);
+    if (authGuard.required) {
+      const shown = given || generated;
+      console.log(`口令:   ${shown}${generated ? '（随机生成，--password 可固定）' : ''}`);
+      console.log('登录:   打开面板输一次口令，令牌 7 天有效');
+    } else {
+      console.log('鉴权:   关闭（本机使用；绑 0.0.0.0 且不给 --password 会自动生成口令）');
+    }
     console.log('CLI:    ' + APP_NAME + ' help（每个按钮都有对应命令，agent 可加 --json）');
     console.log('按 Ctrl+C 停止');
 

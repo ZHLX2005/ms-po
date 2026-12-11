@@ -32,6 +32,8 @@ test('单通道：全部 action（业务 + 平台）都是 @action 收集的 zod
     'music-practice.score.save',
     'musicqna.content.get',
     'musicqna.content.set',
+    'platform.auth.login',
+    'platform.auth.state',
     'serve',
     'setting.get',
     'setting.set',
