@@ -88,3 +88,6 @@
 .vp-doc td {
   padding: 6px 12px;
 }
+
+.vp-doc th { white-space: nowrap; }
+
