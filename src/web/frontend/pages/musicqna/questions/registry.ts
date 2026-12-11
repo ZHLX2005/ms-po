@@ -12,6 +12,7 @@ import { scaleQuestions } from './scales';
 import { scenarioQuestions } from './scenarios';
 import { transposeScenario } from './scenario-transpose';
 import { fifthsScenario } from './scenario-fifths';
+import { scoreAnatomyScenario } from './scenario-score-anatomy';
 import { staffQuestions } from './staff';
 import { staffReadingQuestions } from './staff-reading';
 import { timbreQuestions } from './timbre';
@@ -21,6 +22,7 @@ export const QUESTIONS: QuestionSpec[] = [
   ...scenarioQuestions,
   ...transposeScenario,
   ...fifthsScenario,
+  ...scoreAnatomyScenario,
   ...scaleQuestions,
   ...chordQuestions,
   ...intervalQuestions,

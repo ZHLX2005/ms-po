@@ -707,3 +707,83 @@
 }
 
 
+
+/* 谱面解剖（sa-）：拿真谱当标准案例，一个符号一个符号地点开。
+   谱面按原谱坐标画（viewBox 就是原图坐标），墨色为底，陶土色只表示「正在看这一类」。 */
+.sa-wrap { margin: 16px 0 6px; }
+.sa-bar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 12px; margin-bottom: 9px; }
+.sa-cap { margin: 0; display: flex; flex-direction: column; gap: 2px; }
+.sa-cap b { font-size: 12.5px; letter-spacing: .01em; }
+.sa-cap span { font-size: 10px; color: var(--mp-dim); letter-spacing: .05em; }
+.sa-scroll { overflow-x: auto; border: 1px solid var(--mp-line); border-radius: 10px; background: var(--mp-panel); padding: 4px 6px 2px; }
+.sa-svg { display: block; width: 100%; min-width: 700px; height: auto; color: var(--mp-text); }
+.sa-svg text { font-family: 'Segoe UI Symbol', 'Noto Music', Georgia, 'Songti SC', serif; }
+
+.sa-sym, .sa-note { color: var(--mp-text); transition: color .18s, opacity .18s; }
+.sa-sym.dim { opacity: .16; }
+.sa-sym.on { color: var(--mp-amber); }
+
+.sa-staff line { stroke: currentColor; stroke-width: .9; opacity: .62; }
+.sa-staff .sa-barline { stroke-width: 1; opacity: .8; }
+.sa-staff .sa-barline.thick { stroke-width: 1.6; }
+.sa-brace { fill: none; stroke: currentColor; stroke-width: 1.3; opacity: .8; }
+
+.sa-treble { font-size: 46px; }
+.sa-bassclef-text { font-size: 26px; }
+.sa-bassclef circle { fill: currentColor; }
+.sa-bassclef path { stroke: currentColor; }
+.sa-flat { font-size: 16px; }
+.sa-time { font-size: 20px; text-anchor: middle; font-weight: 600; }
+.sa-tempo { font-size: 12px; letter-spacing: .02em; }
+.sa-dyn { font-size: 16px; font-style: italic; font-family: Georgia, 'Times New Roman', serif; }
+.sa-pedal { font-size: 10.5px; font-style: italic; font-family: Georgia, 'Times New Roman', serif; }
+.sa-pedline { stroke: currentColor; stroke-width: .9; opacity: .75; }
+
+.sa-head { fill: currentColor; }
+.sa-whole { fill: none; stroke: currentColor; stroke-width: 2.1; }
+.sa-ledger { stroke: currentColor; stroke-width: .9; opacity: .7; }
+.sa-beam line { stroke: currentColor; }
+.sa-accent { fill: none; stroke: currentColor; stroke-width: 1.15; stroke-linecap: round; stroke-linejoin: round; }
+.sa-tie { fill: none; stroke: currentColor; stroke-width: 1.2; opacity: .85; }
+.sa-note.lit .sa-head { fill: var(--mp-amber); }
+.sa-note.lit .sa-whole { stroke: var(--mp-amber); }
+
+.sa-badges .sa-badge { cursor: pointer; }
+.sa-badge line { stroke: var(--mp-amber); stroke-width: .8; stroke-dasharray: 2 2.4; opacity: .45; }
+.sa-badge circle { fill: var(--mp-panel); stroke: var(--mp-amber-line); stroke-width: .9; }
+.sa-badge text { fill: var(--mp-amber); font-size: 7.6px; text-anchor: middle; font-family: inherit; font-variant-numeric: tabular-nums; }
+.sa-badge:hover circle { fill: var(--mp-amber-soft); }
+.sa-badge.on circle { fill: var(--mp-amber); stroke: var(--mp-amber); }
+.sa-badge.on text { fill: var(--mp-panel); }
+.sa-badge.dim { opacity: .3; }
+
+.sa-detail { margin-top: 9px; border: 1px solid var(--mp-line); border-radius: 10px; background: var(--mp-panel-2); padding: 11px 13px; transition: border-color .18s, background .18s; }
+.sa-detail.on { border-color: var(--mp-amber-line); background: var(--mp-amber-soft); }
+.sa-empty { margin: 0; font-size: 11px; line-height: 1.7; color: var(--mp-dim); }
+.sa-detail-head { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
+.sa-detail-head i { font-style: normal; font-size: 9.5px; letter-spacing: .1em; color: var(--mp-amber); }
+.sa-detail-head b { font-size: 13px; }
+.sa-detail-head .q-btn { margin-left: auto; font-size: 10.5px; padding: 4px 9px; }
+.sa-detail dl { display: grid; grid-template-columns: 62px 1fr; gap: 4px 10px; margin: 0; font-size: 11.5px; line-height: 1.7; }
+.sa-detail dt { font-size: 10px; color: var(--mp-dim); letter-spacing: .06em; padding-top: 2px; }
+.sa-detail dd { margin: 0; }
+
+.sa-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(194px, 1fr)); gap: 5px; margin-top: 8px; }
+.sa-card { display: grid; grid-template-columns: auto 1fr; gap: 1px 7px; text-align: left; border: 1px solid var(--mp-line); background: var(--mp-panel); border-radius: 8px; padding: 7px 10px 8px; font: inherit; color: var(--mp-text); cursor: pointer; transition: border-color .16s, background .16s; }
+.sa-card i { font-style: normal; font-size: 9px; color: var(--mp-faint); letter-spacing: .06em; padding-top: 2px; }
+.sa-card b { font-size: 11.5px; }
+.sa-card span { grid-column: 1 / -1; font-size: 9.8px; line-height: 1.5; color: var(--mp-dim); }
+.sa-card:hover { border-color: var(--mp-line-2); }
+.sa-card.on { border-color: var(--mp-amber-line); background: var(--mp-amber-soft); }
+.sa-card.on span { color: var(--mp-text); }
+
+.sa-foot { margin: 10px 0 0; font-size: 10.5px; color: var(--mp-dim); }
+.sa-go { margin-left: 4px; color: var(--mp-amber); text-decoration: none; border-bottom: 1px solid var(--mp-amber-line); }
+.sa-go:hover { border-bottom-color: var(--mp-amber); }
+.sa-wrap.locked .sa-card, .sa-wrap.locked .q-btn { opacity: .5; cursor: default; }
+
+@media (max-width: 720px) {
+  .sa-svg { min-width: 640px; }
+  .sa-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sa-detail dl { grid-template-columns: 52px 1fr; }
+}

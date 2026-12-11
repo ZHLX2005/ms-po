@@ -44,6 +44,32 @@ export function mergedScores(state: StoreState): PracticeScore[] {
   return out;
 }
 
+/**
+ * 把 0 时值的音修好，返回修了几个。
+ * 识谱偶尔把附点 / 和弦里的音读成 `len: 0`，这种谱 zod 过不了、`storedScores` 会当坏条目跳过，
+ * 于是「已落盘」但 list 里看不见。落盘前补成同组最大时值，比事后捞数据省事。
+ */
+export function repairZeroLengths(score: PracticeScore): number {
+  let fixed = 0;
+  const fixEvent = (e: PracticeEvent): PracticeEvent => {
+    if (Array.isArray(e)) {
+      const max = Math.max(...e.map((n) => n.len), 0.25);
+      if (e.every((n) => n.len > 0)) return e;
+      fixed += 1;
+      return e.map((n) => (n.len > 0 ? n : { ...n, len: max }));
+    }
+    if (e.len > 0) return e;
+    fixed += 1;
+    return { ...e, len: 1 };
+  };
+  score.measures = score.measures.map((m) => {
+    if (Array.isArray(m)) return m.map(fixEvent);
+    if ('notes' in m) return { ...m, notes: m.notes.map(fixEvent) };
+    return { ...m, R: m.R.map(fixEvent), L: m.L.map(fixEvent) };
+  });
+  return fixed;
+}
+
 /** 一小节应该有多少拍（以四分音符为 1 拍）：6/8 → 3 拍。 */
 export function beatsPerMeasure(score: PracticeScore): number {
   const [num, den] = score.timeSig ?? [4, 4];

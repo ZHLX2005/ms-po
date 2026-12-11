@@ -9,7 +9,7 @@ import { ActionBase } from '../../../runtime/action-base.js';
 import { badInput } from '../../../core/errors/index.js';
 import { musicPracticeScoreImportXmlInput } from '../schemas.js';
 import { musicXmlToScore } from '../musicxml.js';
-import { MUSIC_SCORES_KEY, scoreIdOf, scoreWarnings, storedScores } from '../scores-store.js';
+import { MUSIC_SCORES_KEY, repairZeroLengths, scoreIdOf, scoreWarnings, storedScores } from '../scores-store.js';
 
 async function readXmlInput(ctx: z.output<typeof musicPracticeScoreImportXmlInput>): Promise<string> {
   if (ctx.xml) return ctx.xml;
@@ -54,6 +54,9 @@ export class ScoreImportXmlAction extends ActionBase {
     // 原始 MusicXML 一起存：导出时才能原样吐回，保真度最高
     score.musicxml = raw;
     const warnings = [...imported.warnings, ...scoreWarnings(score)];
+    // 识谱会把附点 / 和弦读成 0 时值：先修好再存，否则存进去也会被当坏条目跳过
+    const fixed = repairZeroLengths(score);
+    if (fixed) warnings.push(`补了 ${fixed} 处 0 时值的音（识谱误读），按同组最大时值写入`);
     const store = this.deps.get('store');
     await store.mutate((s) => {
       const rest = storedScores(s).filter((x) => x.id !== score.id);

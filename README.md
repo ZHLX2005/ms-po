@@ -81,13 +81,14 @@ CDP_PORT=9333 npm run test:browser
 > prose 拆概念 + 一个可操作的块），在 `#/musicqna` 置顶成宽卡；单题只作为它的深入链接。
 > 不满足于在对话里给一段文字答案——没有落进这里的回答，等于没有回答。
 
-当前 45 题分布（4 道**场景题** + 41 道单题）：
+当前 46 题分布（5 道**场景题** + 41 道单题）：
 
 | 子目录 | 概念 |
 | --- | --- |
 | `scenarios.ts` | 场景组合：调号 × 五线谱 × 钢琴；和弦 × 音程 × 钢琴 |
 | `scenario-transpose.ts` | 场景：移调 × 调号 × 和声（12 个调里的同一句旋律与 I–IV–V–I） |
 | `scenario-fifths.ts` | 场景：调号是按五度圈长出来的，不是按半音平移（15 个调一格一个记号） |
+| `scenario-score-anatomy.ts` | 场景：把《唯一》前奏谱当标本，逐个符号批注（调号 / 拍号 / 速度 / 力度 / 重音 / 符杠 / 延音线 / 踏板 / 全音符） |
 | `scales.ts` | C 大调、大小调对比、多利亚调式 |
 | `chords.ts` | 大三和弦结构、转位、ii–V–I、大小三和弦对比 |
 | `intervals.ts` | 纯五 vs 纯八、13 音程全览、A4 频率、泛音列 |
@@ -142,13 +143,16 @@ CDP_PORT=9333 npm run test:browser
   谱面的调号、七个音级的音名 / 唱名、钢琴上点亮的七个键和「怎么认出主音」的规则一起换；
   可以逐级听、整条音阶听、听主和弦。数据在 `components/theory/keytable.ts`（纯函数，可单测）。
 - `scenario`：组合式场景。一份 `scenario.blocks` 按顺序挂载内置块（`prose` / `keySig` /
-  `clef` / `staffRead` / `transpose` / `fifths` / `semitones` / `keyQuiz` / `roll` / `compare` / `links`），把一组相关知识点串成一页；
+  `clef` / `staffRead` / `transpose` / `fifths` / `semitones` / `keyQuiz` / `scoreAnatomy` / `roll` / `compare` / `links`），把一组相关知识点串成一页；
   `roll` / `compare` 直接引用现成单题的舞台（写 `slug`），不复制数据。列表页会把场景单独置顶
   成一张宽卡，被它吸收的单题（`scenarioOf`）收进「场景内单题」折叠区，深链全部保留。
 - `transpose` 块：移调舞台。12 个调一排，`mode: 'melody'` 用小星星第一句演示「级数不动、音名全换」，
   `mode: 'cadence'` 用 I–IV–V–I 演示「换调后和声关系不变」；谱面调号、七个音级与钢琴批注同步换。
 - `fifths` 块：五度圈舞台。15 个调按顺序排成一条可点的轨，◀ / ▶ 走一格，谱面上的调号就多一个记号，
   新加的那个用琥珀色点亮（`StaffSVG` 的 `keySigHot`）；下面七个音名格同步标出它落在第几级。
+- `scoreAnatomy` 块：谱面解剖舞台。拿一张真谱（《唯一》前奏 1–3 小节）按原图像素坐标重画双谱表，
+  每个符号挂一枚编号批注（点开读「在哪 / 什么意思 / 怎么弹」），点符号卡只亮这一族；
+  `▶` 按 ♩ 逐音点亮符头，另带三组对照 demo（重音有无、p 与 f、延音线 vs 重弹）。
 
 声音全部由 `components/piano/synth.ts` 用零依赖 Web Audio 合成：谐波加法 + ADSR，
 不下载任何音频采样。音色切换、音量、`tick` 都由底部钢琴坞统一管理。

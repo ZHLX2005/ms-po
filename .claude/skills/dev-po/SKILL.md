@@ -16,6 +16,9 @@ description: ms-po 的开发者 skill（项目级，.claude/skills/dev-po）—�
 | --- | --- | --- |
 | `A01` | 加页面 / 改导航 / 加一种版式 / 改面板路由 | 新建 `routes/<名>.ts` + `pages/<名>/index.tsx` 即完成登记，零全局改动 |
 
+另一个项目级 skill：**`scan-to-mspo-score`**（把 PDF / 图片乐谱识谱后落进曲目库）——
+用户发来谱子要"加进 ms-po 练"时用它，不要在本 skill 里现推识谱流程。
+
 ## 序列约定
 
 - **A 序列 = 关键操作流程**：拿命令照抄就能干（开发、测试、构建、发布、排障）
