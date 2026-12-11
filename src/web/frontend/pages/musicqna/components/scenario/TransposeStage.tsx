@@ -15,6 +15,7 @@ import {
 } from '../../../../components/theory/keytable';
 import type { StageApi } from '../../types';
 import StaffSVG, { type StaffNoteView } from '../stage/StaffSVG';
+import { noteOf } from './staff-spelling';
 
 /** 落在 12 个琴键上的 12 个调号：C♭ / G♭ / C♯ 与 B / F♯ / D♭ 同键异名，不重复列。 */
 const PICKER = KEY_TABLE.filter((k) => k.order >= -5 && k.order <= 6);
@@ -30,24 +31,6 @@ const CADENCE = [
   { roman: 'I', degrees: [1, 3, 5], semis: [0, 4, 7] },
 ] as const;
 
-const LETTERS = 'CDEFGAB';
-const TREBLE_BOTTOM_DIA = 30; // E4 = 4 * 7 + 2
-
-/** 按「拼写」算谱面第几步：B♭ 要写在 B 线上，不能借 A♯ 的位置。 */
-function stepOfSpelling(name: string, midi: number): number {
-  const letter = LETTERS.indexOf(name[0]!.toUpperCase());
-  const shift = name.includes('♯') ? 1 : name.includes('♭') ? -1 : 0;
-  const natural = midi - shift;
-  const octave = Math.floor(natural / 12) - 1;
-  return octave * 7 + letter - TREBLE_BOTTOM_DIA;
-}
-
-/** 第 n 级（可跨八度）：给出 midi、音名拼写与谱面位置。 */
-function noteOf(row: KeyRow, degree: number, semis: number) {
-  const midi = 60 + row.pc + semis;
-  const name = spellScale(row)[degree - 1]!;
-  return { midi, name, step: stepOfSpelling(name, midi) };
-}
 
 export default function TransposeStage({
   api,
@@ -147,6 +130,7 @@ export default function TransposeStage({
   const play = () => (mode === 'melody' ? playMelody([row]) : playCadence([row]));
   const playCompare = () =>
     mode === 'melody' ? playMelody([KEY_TABLE[7]!, row]) : playCadence([KEY_TABLE[7]!, row]);
+  const sig = keySigOf(row);
 
   return (
     <div className={`ts-wrap${locked ? ' locked' : ''}`}>
@@ -169,7 +153,13 @@ export default function TransposeStage({
       </div>
 
       <div className="ts-staff">
-        <StaffSVG clef="treble" notes={notes} keySig={keySigOf(row)} showLabels={false} />
+        <StaffSVG
+          clef="treble"
+          notes={notes}
+          keySig={sig}
+          notesStartX={sig ? 104 + sig.count * 10 + 26 : undefined}
+          showLabels={false}
+        />
         <p className="ts-caption">
           <b>
             {row.name} 大调 · {keySigText(row)}

@@ -114,6 +114,7 @@ export type ScenarioBlock =
   | { kind: 'staffRead'; kicker: string; title: string }
   | { kind: 'transpose'; kicker: string; title: string; mode?: 'melody' | 'cadence' }
   | { kind: 'fifths'; kicker: string; title: string }
+  | { kind: 'semitones'; kicker: string; title: string }
   | { kind: 'keyQuiz'; kicker: string; title: string; rounds?: number }
   | { kind: 'roll'; kicker: string; title: string; slug: string }
   | { kind: 'compare'; kicker: string; title: string; slug: string }

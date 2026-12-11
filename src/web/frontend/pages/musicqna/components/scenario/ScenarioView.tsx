@@ -16,6 +16,7 @@ import ClefStage from './ClefStage';
 import KeyQuiz from './KeyQuiz';
 import TransposeStage from './TransposeStage';
 import FifthsStage from './FifthsStage';
+import SemitoneLadder from './SemitoneLadder';
 
 function ProseBlock({ md, onPlayNote }: { md: string; onPlayNote: (midi: number) => void }) {
   const html = useMemo(() => renderDoc(md), [md]);
@@ -120,6 +121,8 @@ function BlockBody({
       return <TransposeStage api={api} mode={block.mode} locked={locked} />;
     case 'fifths':
       return <FifthsStage api={api} locked={locked} />;
+    case 'semitones':
+      return <SemitoneLadder api={api} locked={locked} />;
     case 'keyQuiz':
       return <QuizBlock api={api} rounds={block.rounds} onOpen={onQuizOpen} onClose={onQuizClose} />;
     case 'roll': {

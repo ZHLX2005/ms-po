@@ -22,12 +22,12 @@ test('场景题都在注册表里，且 visual / tags / blocks 合法', () => {
   }
 });
 
-test('五度圈场景：先拆概念，再上 fifths 舞台，最后落到半音平移', () => {
+test('五度圈场景：先拆概念，再上 fifths / semitones 两个舞台，最后落到「为什么是五度」', () => {
   assert.equal(fifthsScenario.length, 1);
   const q = findQuestion('scenario-fifths');
   assert.ok(q);
   const kinds = q.scenario.blocks.map((b) => b.kind);
-  assert.deepEqual(kinds, ['prose', 'fifths', 'prose', 'prose', 'links']);
+  assert.deepEqual(kinds, ['prose', 'fifths', 'semitones', 'prose', 'prose', 'links']);
   const titles = q.scenario.blocks.map((b) => b.title);
   assert.equal(new Set(titles).size, titles.length, '块标题必须唯一，顶部索引与锚点都靠它');
 });

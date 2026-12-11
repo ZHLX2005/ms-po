@@ -45,6 +45,8 @@ type Props = {
   keySig?: KeySignature;
   /** 高亮第几个升降号（0 起）：讲「这一格新加的是哪个」时用 */
   keySigHot?: number;
+  /** 第一个音符的左边缘：讲调号时让音符紧跟在记号后面，不留一大段空 */
+  notesStartX?: number;
   /** 拍号：上数 / 下数 */
   timeSig?: [number, number];
   /** 小节线所在的槽位 */
@@ -163,6 +165,7 @@ export default function StaffSVG({
   onPickStep,
   keySig,
   keySigHot,
+  notesStartX,
   timeSig,
   barlines,
 }: Props) {
@@ -171,11 +174,12 @@ export default function StaffSVG({
   const maxSlot = Math.max(0, ...slots, ...(barlines ?? []));
   const baseX = timeSig ? 240 : keySig ? 250 : NOTE_BASE_X;
   const hasSymbol = Boolean(keySig || timeSig);
+  const leftEdge = hasSymbol && notesStartX ? notesStartX : baseX;
   // 有谱号后的符号时从固定起点往右排，避免音符压到调号 / 拍号上；
   // 没有符号时才以谱面中心为轴左右摊开。
-  const avail = STAFF_RIGHT - 6 - baseX;
+  const avail = STAFF_RIGHT - 6 - leftEdge;
   const spread = layout === 'stack' ? 0 : maxSlot > 0 ? Math.min(56, (hasSymbol ? avail : 180) / maxSlot) : 0;
-  const startX = hasSymbol ? baseX : baseX - (spread * maxSlot) / 2;
+  const startX = hasSymbol ? leftEdge : baseX - (spread * maxSlot) / 2;
   const sigSteps = keySigSteps(clef, keySig);
 
   return (
