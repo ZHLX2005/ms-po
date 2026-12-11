@@ -77,6 +77,10 @@ CDP_PORT=9333 npm run test:browser
 新增一个问题只需要在 `questions/<子目录>.ts` 写一份 `QuestionSpec` 并在
 `registry.ts` 登记，路由与 filter 会自动带上它，不需要新页面文件。
 
+> **内容约定：提问 → 场景。** 提出的每个问题都做成 `visual: 'scenario'` 的条目（`questions/scenario-*.ts`：
+> prose 拆概念 + 一个可操作的块），在 `#/musicqna` 置顶成宽卡；单题只作为它的深入链接。
+> 不满足于在对话里给一段文字答案——没有落进这里的回答，等于没有回答。
+
 当前 45 题分布（4 道**场景题** + 41 道单题）：
 
 | 子目录 | 概念 |
