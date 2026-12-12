@@ -13,6 +13,7 @@ import StaffMap from '../stage/StaffMap';
 import CompareStage from '../stage/CompareStage';
 import ScoreRoll from '../stage/ScoreRoll';
 import ClefStage from './ClefStage';
+import KeyRecognitionStage from './KeyRecognitionStage';
 import KeyQuiz from './KeyQuiz';
 import TransposeStage from './TransposeStage';
 import FifthsStage from './FifthsStage';
@@ -114,6 +115,8 @@ function BlockBody({
       return <ProseBlock md={block.md} onPlayNote={(midi) => api.playNote(midi, { ms: 800 })} />;
     case 'keySig':
       return <KeySigStage api={api} onRowChange={onKeyRow} locked={locked} />;
+    case 'keyRecognition':
+      return <KeyRecognitionStage api={api} locked={locked} />;
     case 'clef':
       return <ClefStage api={api} terms={block.terms} locked={locked} />;
     case 'staffRead':

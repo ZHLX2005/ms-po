@@ -34,6 +34,16 @@
             "text": "15 个调号全表",
             "link": "/key-signature-table",
             "collapsed": false
+          },
+          {
+            "text": "怎么识别调号",
+            "link": "/key-signature-recognition",
+            "collapsed": false
+          },
+          {
+            "text": "调号顺序从哪来",
+            "link": "/key-signature-order",
+            "collapsed": false
           }
         ]
       }

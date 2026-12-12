@@ -13,6 +13,8 @@ import { scenarioQuestions } from './scenarios';
 import { transposeScenario } from './scenario-transpose';
 import { fifthsScenario } from './scenario-fifths';
 import { scoreAnatomyScenario } from './scenario-score-anatomy';
+import { keyRecognitionScenario } from './scenario-key-recognition';
+import { keyOrderScenario } from './scenario-key-order';
 import { staffQuestions } from './staff';
 import { staffReadingQuestions } from './staff-reading';
 import { timbreQuestions } from './timbre';
@@ -23,6 +25,8 @@ export const QUESTIONS: QuestionSpec[] = [
   ...transposeScenario,
   ...fifthsScenario,
   ...scoreAnatomyScenario,
+  ...keyRecognitionScenario,
+  ...keyOrderScenario,
   ...scaleQuestions,
   ...chordQuestions,
   ...intervalQuestions,

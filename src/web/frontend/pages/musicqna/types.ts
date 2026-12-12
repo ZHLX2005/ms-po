@@ -110,6 +110,7 @@ export type QuizSpec = {
 export type ScenarioBlock =
   | { kind: 'prose'; kicker: string; title: string; md: string }
   | { kind: 'keySig'; kicker: string; title: string }
+  | { kind: 'keyRecognition'; kicker: string; title: string }
   | { kind: 'clef'; kicker: string; title: string; terms?: { term: string; desc: string }[] }
   | { kind: 'staffRead'; kicker: string; title: string }
   | { kind: 'transpose'; kicker: string; title: string; mode?: 'melody' | 'cadence' }

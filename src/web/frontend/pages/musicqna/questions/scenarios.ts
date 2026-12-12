@@ -13,7 +13,7 @@ export const scenarioQuestions: QuestionSpec[] = [
     tags: ['场景', '调性', '五线谱', '基础'],
     visual: 'scenario',
     intro:
-      '这一页把调号、五线谱与钢琴串成一条线：先看调号是什么，再摊开 15 个调号，最后反过来做识别小测。点上方区块可以直接跳。',
+      '这一页把调号、五线谱与钢琴串成一条线：先看调号是什么，再摊开 15 个调号，接着手把手走一遍识别步骤，最后反过来做识别小测。点上方区块可以直接跳。',
     steps: [],
     scenario: {
       blocks: [
@@ -44,26 +44,33 @@ export const scenarioQuestions: QuestionSpec[] = [
           // 调号地图自带：谱面调号 + 七个音级 + 钢琴批注 + 识别规则
         },
         {
+          kind: 'keyRecognition',
+          kicker: '03 · 手把手识别',
+          title: '只看调号，怎么数出主音',
+        },
+        {
           kind: 'clef',
-          kicker: '03 · 谱号是坐标原点',
+          kicker: '04 · 谱号是坐标原点',
           title: '高音谱号（G clef）与低音谱号（F clef）',
         },
         {
           kind: 'staffRead',
-          kicker: '04 · 线间 → 琴键',
+          kicker: '05 · 线间 → 琴键',
           title: '同一个位置，在两套谱号里是不同音',
         },
         {
           kind: 'keyQuiz',
-          kicker: '05 · 反过来练',
+          kicker: '06 · 反过来练',
           title: '只给谱号和调号，点出主音',
           rounds: 5,
         },
         {
           kind: 'links',
-          kicker: '06 · 继续深入',
+          kicker: '07 · 继续深入',
           title: '把其中任何一段拆开看',
           items: [
+            { slug: 'scenario-key-recognition', note: '调号识别专项：数 → 找 → 推 → 读四步' },
+            { slug: 'scenario-key-order', note: '调号顺序专题：F C G D A E B / B E A D G C F 怎么来的' },
             { slug: 'staff-key-signature', note: '调号里的一串升号，为什么总从 F 开始？' },
             { slug: 'staff-clefs', note: '高音谱号为什么叫 G 谱号？' },
             { slug: 'fifth-circle', note: '五度圈：调号为什么按这个顺序长出来' },

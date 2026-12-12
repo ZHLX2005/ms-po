@@ -789,3 +789,103 @@
   .sa-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sa-detail dl { grid-template-columns: 52px 1fr; }
 }
+
+/* ---------- 调号识别舞台（kr-）：数 → 找 → 推 → 读，四步认出主音 ---------- */
+.kr-wrap { display: flex; flex-direction: column; gap: 9px; margin-top: 12px; }
+
+.kr-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.kr-seg { display: inline-flex; border: 1px solid var(--mp-line); border-radius: 8px; overflow: hidden; background: var(--mp-panel); }
+.kr-seg button {
+  border: none; background: transparent; padding: 6px 13px; font: inherit; font-size: 11.5px;
+  color: var(--mp-dim); cursor: pointer; white-space: nowrap;
+}
+.kr-seg button.on { background: var(--mp-amber-soft); color: var(--mp-amber); font-weight: 650; }
+.kr-counts { display: inline-flex; gap: 3px; flex-wrap: wrap; }
+.kr-counts button {
+  min-width: 30px; padding: 5px 8px; border: 1px solid var(--mp-line); border-radius: 7px;
+  background: var(--mp-panel); color: var(--mp-dim); font: inherit; font-size: 11px; cursor: pointer;
+}
+.kr-counts button.on { border-color: var(--mp-amber-line); background: var(--mp-amber-soft); color: var(--mp-amber); font-weight: 700; }
+.kr-seg button:disabled, .kr-counts button:disabled { opacity: .5; cursor: default; }
+
+.kr-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.kr-cmp {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 1px; text-align: left;
+  border: 1px solid var(--mp-line); border-radius: 9px; background: var(--mp-panel-2);
+  padding: 7px 11px; cursor: pointer; font: inherit; transition: border-color .15s, background .15s;
+}
+.kr-cmp b { font-size: 12px; color: var(--mp-text); }
+.kr-cmp span { font-size: 10px; color: var(--mp-dim); }
+.kr-cmp em { font-style: normal; font-size: 10.5px; color: var(--mp-amber); font-weight: 650; }
+.kr-cmp:hover { border-color: var(--mp-line-2); }
+.kr-cmp.on { border-color: var(--mp-amber-line); background: var(--mp-amber-soft); }
+.kr-cmp.on b { color: var(--mp-amber); }
+.kr-compare p { grid-column: 1 / -1; margin: 0; font-size: 10px; line-height: 1.65; color: var(--mp-faint); }
+.kr-compare p b { color: var(--mp-dim); font-weight: 650; }
+
+.kr-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 12px; align-items: stretch; }
+.kr-staff {
+  border: 1px solid var(--mp-line); border-radius: 10px; background: var(--mp-panel);
+  padding: 6px 12px 8px; display: flex; flex-direction: column; gap: 6px; min-width: 0;
+}
+.kr-staff .staff-svg { width: 100%; height: auto; max-height: 150px; margin: 0; }
+.kr-order { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }
+.kr-chip {
+  display: inline-flex; align-items: baseline; gap: 3px;
+  border: 1px solid var(--mp-line); border-radius: 7px; background: var(--mp-panel-2); padding: 3px 8px 3px 6px;
+  transition: border-color .15s, background .15s, box-shadow .15s;
+}
+.kr-chip i { font-style: normal; font-size: 8px; color: var(--mp-faint); font-variant-numeric: tabular-nums; }
+.kr-chip b { font-size: 12px; font-weight: 700; color: var(--mp-text); }
+.kr-chip em { font-style: normal; font-size: 8.5px; color: var(--mp-amber); white-space: nowrap; }
+.kr-chip.hot { border-color: var(--mp-amber-line); background: var(--mp-amber-soft); box-shadow: inset 0 0 0 1px var(--mp-amber-line); }
+.kr-chip.hot b { color: var(--mp-amber); }
+.kr-order-none { margin: 0; font-size: 10px; color: var(--mp-faint); text-align: center; }
+.kr-caption { margin: 0; display: flex; flex-wrap: wrap; gap: 2px 14px; align-items: baseline; }
+.kr-caption b { font-size: 12px; color: var(--mp-text); }
+.kr-caption span { font-size: 10px; color: var(--mp-dim); }
+
+.kr-panel { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.kr-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.kr-step {
+  display: flex; gap: 8px; align-items: flex-start;
+  border: 1px solid var(--mp-line); border-radius: 9px; background: var(--mp-panel); padding: 7px 10px;
+  transition: border-color .15s, background .15s;
+}
+.kr-dot {
+  flex: none; width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--mp-line-2);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 9.5px; color: var(--mp-faint); background: var(--mp-panel-2); font-variant-numeric: tabular-nums;
+}
+.kr-step-body { min-width: 0; }
+.kr-step-body b { font-size: 11.5px; color: var(--mp-dim); font-weight: 650; }
+.kr-step-body p { margin: 3px 0 0; font-size: 10.5px; line-height: 1.65; color: var(--mp-dim); }
+.kr-step-short { color: var(--mp-faint) !important; font-size: 9.5px !important; }
+.kr-step.on { border-color: var(--mp-amber-line); background: var(--mp-amber-soft); }
+.kr-step.on .kr-dot { border-color: var(--mp-amber); background: var(--mp-amber); color: #fff; }
+.kr-step.on .kr-step-body b { color: var(--mp-amber); }
+.kr-step.done { border-color: var(--mp-teal-line); }
+.kr-step.done .kr-dot { border-color: var(--mp-teal-line); background: var(--mp-teal-soft); color: var(--mp-teal); }
+.kr-step.done .kr-step-body b { color: var(--mp-teal); }
+.kr-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+.kr-reset { margin-left: auto; }
+
+.kr-rule {
+  border: 1px solid var(--mp-line); border-radius: 10px; background: var(--mp-panel-2);
+  padding: 8px 12px; display: flex; flex-direction: column; gap: 3px;
+}
+.kr-rule p { margin: 0; font-size: 10.5px; line-height: 1.6; color: var(--mp-dim); }
+.kr-rule p b { display: inline-block; min-width: 28px; color: var(--mp-amber); font-size: 9.5px; letter-spacing: .08em; }
+.kr-rule-order { color: var(--mp-faint) !important; font-size: 9.5px !important; }
+.kr-rule-order span { font-family: 'JetBrains Mono', Consolas, monospace; letter-spacing: .08em; color: var(--mp-dim); }
+
+.kr-wrap.locked .kr-pick button,
+.kr-wrap.locked .kr-cmp,
+.kr-wrap.locked .kr-actions .q-btn { opacity: .5; cursor: default; }
+
+@media (max-width: 720px) {
+  .kr-main { grid-template-columns: 1fr; gap: 8px; }
+  .kr-staff .staff-svg { max-height: 132px; }
+  .kr-reset { margin-left: 0; }
+  .kr-cmp { padding: 6px 9px; }
+}
