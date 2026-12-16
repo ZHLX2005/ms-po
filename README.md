@@ -38,6 +38,27 @@ curl -s -X POST http://127.0.0.1:7654/api/auth/login \
 
 只绑回环、又没设口令时鉴权整个关闭——本机点开即用，不打扰。
 
+## 部署到自己的服务器（SSH，一条命令）
+
+仓库里带了一份 `scripts/deploy.py`：本地构建 → 打包 → scp 上传 → 远端解包装依赖 →
+写 systemd unit 和远端 `.env` → 重启 → 健康检查。只依赖 Python 3.8+ 标准库与本机 OpenSSH。
+
+```bash
+cp .env.example .env     # 填三行：服务器地址 / 面板端口 / 访问口令
+python scripts/deploy.py           # 全流程（含 npm run build）
+python scripts/deploy.py --skip-build   # 复用本地 dist/，只上传重启
+python scripts/deploy.py --dry-run      # 只打印将执行的动作
+```
+
+`.env`（服务器地址、端口、口令）已在 `.gitignore` 里，不会进 git。部署时口令只经 SSH stdin
+写进服务器 `/opt/ms-po/.env`（`chmod 600`），systemd unit 通过 `EnvironmentFile` 读取，
+unit 文件本身不含口令、可以直接看。重启的服务是 `ms-po.service`（`Restart=always`、开机自启），
+日志在 `/var/log/ms-po.log`；学习记录仍然落在 `/root/.ms-po/store.json`，重新部署不会动它。
+
+可选配置（默认值见脚本顶部注释）：`MS_PO_DEPLOY_USER`（默认 `root`）、`MS_PO_DEPLOY_SSH_PORT`、
+`MS_PO_DEPLOY_SSH_KEY`（不给就走 `~/.ssh/config`）、`MS_PO_DEPLOY_REMOTE_DIR`（默认 `/opt/ms-po`）、
+`MS_PO_DEPLOY_SERVICE`（默认 `ms-po`）。
+
 谱库随包带了一份（`assets/ms-po/builtin-scores.json`：《唯一》《我用什么把你留住》等），
 新机器 / 新服务器第一次启动就有东西可练，store 里同 id 的记录优先覆盖它。
 

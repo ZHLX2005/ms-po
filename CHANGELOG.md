@@ -7,6 +7,17 @@
 - 条目按 Added / Changed / Deprecated / Removed / Fixed / Security 分组，没有的组不写
 - 只记对外可见的变更：CLI 命令行为、HTTP API、配置项、依赖与安全；内部重构不记
 
+## [Unreleased]
+
+### Added
+
+- **一条命令部署到服务器**（`scripts/deploy.py`）：本地 `npm run build` → 打包 `dist` / `bin` / `assets` → `scp` 上传 → 远端解包并按 lock 变化决定是否 `npm ci --omit=dev` → 写 systemd unit 与远端 `.env` → 重启 → 健康检查（页面 200、口令换令牌、带令牌调接口）。支持 `--skip-build` 与 `--dry-run`。
+- 部署配置走仓库根的 `.env`（`MS_PO_DEPLOY_HOST` / `MS_PO_DEPLOY_PORT` / `MS_PO_DEPLOY_PASSWORD`，另有 `MS_PO_DEPLOY_USER` / `SSH_PORT` / `SSH_KEY` / `REMOTE_DIR` / `SERVICE` 可选），随仓库提供 `.env.example`；`.env` 不进 git。
+
+### Security
+
+- 服务器上口令只存在 `/opt/ms-po/.env`（`chmod 600`），systemd unit 用 `EnvironmentFile` 读取，unit 文件本身不再含口令；`/var/log/ms-po.log` 同步收成 600。
+
 ## [0.13.0] - 2026-12-12
 
 ### Added
